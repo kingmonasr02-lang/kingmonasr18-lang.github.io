@@ -1,0 +1,2733 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>وصّلّي | Wasally</title>
+  <!-- Google Font: Cairo -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { cairo: ['Cairo', 'sans-serif'] },
+          colors: {
+            navy: '#131921',
+            navyLight: '#232f3e',
+            brand: '#ff9900',
+            brandDark: '#ff6a00',
+            priceRed: '#b12704',
+            buyYellow: '#ffd814',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { font-family: 'Cairo', sans-serif; box-sizing: border-box; }
+    body { background-color: #eaeded; color: #0f1111; overflow-x: hidden; margin: 0; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .view-section { display: none; }
+    .view-section.active { display: block; animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .pb-safe { padding-bottom: 6.75rem; }
+    @media (min-width: 768px) { .pb-safe { padding-bottom: 2.5rem; } }
+    @keyframes aiPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 153, 0, 0.65), 0 8px 22px rgba(19, 25, 33, 0.35); }
+      50% { box-shadow: 0 0 0 11px rgba(255, 153, 0, 0), 0 10px 28px rgba(19, 25, 33, 0.45); }
+    }
+    .ai-center-btn { animation: aiPulse 2.2s infinite; }
+    /* Pinned edge language toggle for instant one-hand access */
+    .pinned-lang-edge {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 45;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+    }
+    html[dir="rtl"] .pinned-lang-edge { left: 0; border-radius: 0 12px 12px 0; }
+    html[dir="ltr"] .pinned-lang-edge { right: 0; border-radius: 12px 0 0 12px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Pinned Edge Language Toggle -->
+  <button
+    type="button"
+    id="pinnedLangEdgeBtn"
+    onclick="toggleLanguage()"
+    class="pinned-lang-edge bg-navy/95 hover:bg-brand text-brand hover:text-navy border border-brand/50 px-1.5 py-3 text-[11px] font-black shadow-lg transition focus:outline-none"
+    title="تبديل اللغة / Switch Language"
+  >
+    EN
+  </button>
+
+  <!-- ================= HEADER ================= -->
+  <header class="bg-navy text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 flex items-center gap-2 sm:gap-3">
+      <!-- Brand Logo -->
+      <button type="button" onclick="switchView('home')" class="flex items-baseline gap-1.5 shrink-0 focus:outline-none">
+        <span id="brandLogoText" class="text-brand text-2xl sm:text-3xl font-black tracking-tight">وصّلّي</span>
+        <span id="brandSubLogo" class="text-[11px] text-white/90 font-bold">Wasally</span>
+      </button>
+
+      <!-- Desktop Location -->
+      <button type="button" onclick="switchView('categories')" class="hidden md:flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-white/10 transition shrink-0">
+        <span class="text-lg">📍</span>
+        <div class="leading-tight text-start">
+          <div id="headerDeliverToLabel" class="text-[10px] text-gray-300 font-semibold">التوصيل إلى</div>
+          <div id="headerLocationLabel" class="text-xs font-black text-white">كل المحافظات</div>
+        </div>
+      </button>
+
+      <!-- Search -->
+      <div class="flex-1 flex items-center bg-white rounded-xl overflow-hidden shadow-inner focus-within:ring-2 focus-within:ring-brand">
+        <input
+          id="globalSearchInput"
+          type="text"
+          oninput="handleGlobalSearch()"
+          onkeydown="if(event.key==='Enter'){switchView('categories');}"
+          placeholder="ابحث عن موبايل، لبس، أكل..."
+          class="w-full py-2 px-3 text-sm font-semibold text-gray-900 focus:outline-none"
+        />
+        <button type="button" onclick="switchView('categories')" class="bg-brand hover:bg-amber-500 text-navy px-3.5 py-2 font-black text-sm transition shrink-0" title="بحث">🔍</button>
+      </div>
+
+      <!-- Country / Currency Switcher (EG / SA / US) -->
+      <select
+        id="countrySwitcher"
+        onchange="switchCountry(this.value)"
+        aria-label="Country and Currency"
+        class="bg-navyLight text-amber-300 border border-white/25 rounded-xl px-2 py-1.5 text-xs font-black focus:outline-none focus:border-brand shrink-0 cursor-pointer"
+      >
+        <option value="EG">🇪🇬 EGP</option>
+        <option value="SA">🇸🇦 SAR</option>
+        <option value="US">🇺🇸 USD</option>
+      </select>
+
+      <!-- Language Toggle Button -->
+      <button
+        type="button"
+        id="langToggleBtn"
+        onclick="toggleLanguage()"
+        class="px-2.5 py-1.5 rounded-xl text-xs font-black bg-white/15 hover:bg-white/25 border border-white/25 text-amber-300 transition shrink-0"
+        title="تبديل اللغة / Switch Language"
+      >
+        EN
+      </button>
+
+      <!-- Desktop Buttons -->
+      <div class="hidden md:flex items-center gap-2 shrink-0">
+        <button type="button" onclick="openAiAssistantModal()" class="px-3 py-2 rounded-xl text-xs font-black bg-gradient-to-l from-brand to-brandDark text-navy hover:opacity-90 transition shadow flex items-center gap-1.5">
+          <span id="desktopAiBtnText">اسأل وصّلّي</span>
+          <span class="bg-navy text-white text-[10px] px-1.5 py-0.5 rounded-full" id="desktopAiQuotaBadge">5/5</span>
+        </button>
+        <button type="button" id="desktopSellBtnText" onclick="switchView('sell')" class="px-3 py-2 rounded-lg text-xs font-extrabold bg-white/10 hover:bg-white/20 transition">+ بيع منتجك</button>
+        <button type="button" id="desktopAdminBtnText" onclick="openAdminModal()" class="px-3 py-2 rounded-lg text-xs font-extrabold bg-amber-500/20 text-brand border border-brand/40 hover:bg-brand hover:text-navy transition">دخول الأدمن 👑</button>
+        <button type="button" onclick="switchView('cart')" class="flex items-center gap-1.5 bg-brand hover:bg-amber-500 text-navy font-black text-xs px-3.5 py-2 rounded-xl transition shadow">
+          <span id="desktopCartBtnText">السلة</span><span>🛒</span>
+          <span id="desktopCartBadge" class="bg-navy text-white text-[11px] min-w-[20px] h-[20px] px-1 rounded-full flex items-center justify-center">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Top Sub-Navigation -->
+    <nav class="bg-navyLight text-white/95 text-xs font-bold border-t border-white/10">
+      <div class="max-w-7xl mx-auto px-3 py-2 flex items-center gap-4 overflow-x-auto no-scrollbar whitespace-nowrap">
+        <button type="button" id="subnavHome" onclick="switchView('home')" class="hover:text-brand transition">🏠 الرئيسية</button>
+        <button type="button" id="subnavAllCats" onclick="openCategoryFilter('الكل')" class="hover:text-brand transition">🛍️ كل الأقسام</button>
+        <button type="button" id="subnavMobiles" onclick="openCategoryFilter('موبايلات')" class="hover:text-brand transition">📱 موبايلات</button>
+        <button type="button" id="subnavClothes" onclick="openCategoryFilter('ملابس')" class="hover:text-brand transition">👕 ملابس</button>
+        <button type="button" id="subnavFood" onclick="openCategoryFilter('أكل')" class="hover:text-brand transition">🍔 أكل</button>
+        <button type="button" id="subnavFurniture" onclick="openCategoryFilter('أثاث')" class="hover:text-brand transition">🛋️ أثاث</button>
+        <button type="button" id="subnavUsed" onclick="openCategoryFilter('مستعمل')" class="hover:text-brand transition text-emerald-300">♻️ مستعمل</button>
+        <button type="button" id="subnavChats" onclick="switchView('chats')" class="hover:text-brand transition text-sky-300">💬 المحادثات</button>
+        <button type="button" id="subnavSell" onclick="switchView('sell')" class="hover:text-brand transition text-amber-300">🏪 افتح متجرك</button>
+        <button type="button" id="subnavSupport" onclick="openSupportModal()" class="hover:text-brand transition">💬 خدمة العملاء</button>
+        <button type="button" id="subnavAdmin" onclick="openAdminModal()" class="hover:text-brand transition text-brand">دخول الأدمن 👑</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-4 pt-3 pb-safe">
+
+    <!-- VIEW 1: HOME -->
+    <section id="view-home" class="view-section active space-y-4">
+      <div class="bg-gradient-to-l from-brand via-amber-500 to-brandDark rounded-2xl p-5 sm:p-8 text-white shadow-md flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="text-center sm:text-start space-y-2 max-w-xl">
+          <span id="heroBadge" class="inline-block bg-navy/85 text-amber-300 text-[11px] font-black px-3 py-1 rounded-full">سوق محلي مصري 100% 🇪🇬</span>
+          <h1 id="heroTitle" class="text-2xl sm:text-4xl font-black leading-tight">اطلب من جارك .. يوصلك في ساعة 🚀</h1>
+          <p id="heroSubtitle" class="text-sm sm:text-base font-semibold text-white/95">التجار الحقيقيين من نفس مدينتك ومحافظتك.</p>
+          <div class="pt-2 flex flex-wrap justify-center sm:justify-start gap-2.5">
+            <button type="button" id="heroBrowseBtn" onclick="switchView('categories')" class="bg-navy hover:bg-navyLight text-white font-black text-sm px-5 py-2.5 rounded-xl shadow transition">تصفح الأقسام</button>
+            <button type="button" id="heroFreeProductBtn" onclick="switchView('sell')" class="bg-white hover:bg-gray-100 text-navy font-black text-sm px-5 py-2.5 rounded-xl shadow transition">+ أول منتج مجاني 🎁</button>
+          </div>
+        </div>
+        <div class="text-6xl sm:text-8xl select-none drop-shadow">🛍️</div>
+      </div>
+
+      <!-- Category Chips -->
+      <div id="homeCategoryChips" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+      <!-- Condition Filter -->
+      <div class="flex items-center justify-between flex-wrap gap-2 bg-white rounded-2xl px-4 py-2.5 shadow-sm border border-gray-100">
+        <span id="homeCondLabel" class="text-xs font-black text-navy">حالة المنتج:</span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="setHomeConditionFilter('الكل')" data-cond="الكل" id="condBtnAll" class="home-cond-btn bg-navy text-white text-xs font-black px-3.5 py-1.5 rounded-xl transition">الكل</button>
+          <button type="button" onclick="setHomeConditionFilter('جديد')" data-cond="جديد" id="condBtnNew" class="home-cond-btn bg-gray-100 text-gray-700 text-xs font-black px-3.5 py-1.5 rounded-xl transition">جديد ✨</button>
+          <button type="button" onclick="setHomeConditionFilter('مستعمل')" data-cond="مستعمل" id="condBtnUsed" class="home-cond-btn bg-gray-100 text-gray-700 text-xs font-black px-3.5 py-1.5 rounded-xl transition">مستعمل ♻️</button>
+        </div>
+      </div>
+
+      <!-- Quick Cards -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <button type="button" onclick="openCategoryFilter('موبايلات')" class="text-start bg-white rounded-2xl p-3.5 shadow-sm hover:shadow transition border border-gray-100 flex items-center gap-3">
+          <div class="text-2xl bg-amber-50 w-11 h-11 rounded-xl flex items-center justify-center shrink-0">📱</div>
+          <div>
+            <div id="quickMobilesTitle" class="font-black text-sm text-navy">موبايلات</div>
+            <div id="quickMobilesSub" class="text-[11px] text-gray-500 font-bold">جديد ومستعمل</div>
+          </div>
+        </button>
+        <button type="button" onclick="openCategoryFilter('مستعمل')" class="text-start bg-white rounded-2xl p-3.5 shadow-sm hover:shadow transition border border-emerald-200 flex items-center gap-3">
+          <div class="text-2xl bg-emerald-50 w-11 h-11 rounded-xl flex items-center justify-center shrink-0">♻️</div>
+          <div>
+            <div id="quickUsedTitle" class="font-black text-sm text-navy">سوق المستعمل</div>
+            <div id="quickUsedSub" class="text-[11px] text-emerald-700 font-bold">بيع واشتري بسهولة</div>
+          </div>
+        </button>
+        <button type="button" onclick="switchView('sell')" class="text-start bg-white rounded-2xl p-3.5 shadow-sm hover:shadow transition border border-gray-100 flex items-center gap-3">
+          <div class="text-2xl bg-blue-50 w-11 h-11 rounded-xl flex items-center justify-center shrink-0">🏪</div>
+          <div>
+            <div id="quickStoreTitle" class="font-black text-sm text-navy">افتح متجرك</div>
+            <div id="quickStoreSub" class="text-[11px] text-emerald-700 font-bold">أول منتج مجاني!</div>
+          </div>
+        </button>
+        <button type="button" onclick="openAdPaymentModal()" class="text-start bg-white rounded-2xl p-3.5 shadow-sm hover:shadow transition border border-dashed border-brand flex items-center gap-3">
+          <div class="text-2xl bg-orange-50 w-11 h-11 rounded-xl flex items-center justify-center shrink-0">📢</div>
+          <div>
+            <div id="quickAdsTitle" class="font-black text-sm text-navy">اعلن عندنا</div>
+            <div id="quickAdsSub" class="text-[11px] text-priceRed font-bold">من 20 ج / يوم</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Real Products -->
+      <div class="space-y-3 pt-1">
+        <div class="flex items-center justify-between">
+          <h2 id="homeProductsTitle" class="text-lg sm:text-xl font-black text-navy">أحدث منتجات التجار 📍</h2>
+          <button type="button" id="viewAllLink" onclick="switchView('categories')" class="text-xs sm:text-sm font-black text-brandDark hover:underline">عرض الكل ←</button>
+        </div>
+        <div id="homeProductsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        <div id="homeEmptyState" class="bg-white rounded-2xl p-8 text-center shadow-sm border border-gray-100">
+          <div id="homeEmptyIcon" class="text-5xl mb-3">🏪</div>
+          <h3 id="homeEmptyTitle" class="text-lg font-black text-navy">لسه مفيش منتجات معروضة حالياً</h3>
+          <p id="homeEmptyDesc" class="text-sm text-gray-500 font-semibold mt-1">كن أول تاجر يعرض منتجه في مدينتك — <b>أول منتج مجاني بالكامل (0 ج.م) 🎁</b></p>
+          <button type="button" id="homeEmptyAddBtn" onclick="switchView('sell')" class="mt-4 bg-brand hover:bg-amber-500 text-navy font-black px-6 py-3 rounded-xl shadow transition text-sm">أضف أول منتج مجاناً 🚀</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: CATEGORIES -->
+    <section id="view-categories" class="view-section space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 id="categoriesHeading" class="text-lg font-black text-navy">تصفية وبحث المنتجات 🔎</h2>
+          <button type="button" id="resetFiltersBtn" onclick="resetFilters()" class="text-xs font-extrabold text-priceRed hover:underline">مسح الفلاتر</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+          <select id="filterCategory" onchange="renderCategoriesView()" class="w-full p-2.5 border border-gray-200 rounded-xl font-bold text-sm bg-gray-50 focus:outline-none focus:border-brand"></select>
+          <select id="filterCondition" onchange="renderCategoriesView()" class="w-full p-2.5 border border-gray-200 rounded-xl font-bold text-sm bg-gray-50 focus:outline-none focus:border-brand"></select>
+          <select id="filterGov" onchange="onFilterGovChange()" class="w-full p-2.5 border border-gray-200 rounded-xl font-bold text-sm bg-gray-50 focus:outline-none focus:border-brand"></select>
+          <select id="filterCity" onchange="renderCategoriesView()" class="w-full p-2.5 border border-gray-200 rounded-xl font-bold text-sm bg-gray-50 focus:outline-none focus:border-brand"></select>
+        </div>
+        <div id="filterCountLabel" class="text-xs font-bold text-gray-500">0 منتج متاح</div>
+      </div>
+
+      <div id="categoriesProductsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      <div id="categoriesEmptyState" class="bg-white rounded-2xl p-8 text-center shadow-sm border border-gray-100">
+        <div class="text-4xl mb-2">🔍</div>
+        <h3 id="catEmptyTitle" class="font-black text-navy">لا توجد منتجات مطابقة لبحثك</h3>
+        <p id="catEmptyDesc" class="text-xs text-gray-500 font-semibold mt-1">جرب تغيير القسم أو المدينة، أو أضف منتجك الآن مجاناً.</p>
+        <button type="button" id="catEmptyAddBtn" onclick="switchView('sell')" class="mt-4 bg-brand text-navy font-black px-5 py-2.5 rounded-xl text-sm">+ أول منتج مجاني</button>
+      </div>
+    </section>
+
+    <!-- VIEW 3: PRODUCT DETAILS -->
+    <section id="view-product" class="view-section space-y-4">
+      <button type="button" onclick="goBackFromProduct()" class="inline-flex items-center gap-1.5 bg-white px-4 py-2 rounded-xl text-sm font-black text-navy shadow-sm border border-gray-200 hover:bg-gray-50 transition">
+        <span>→</span><span id="backToProductsLabel">رجوع للمنتجات</span>
+      </button>
+      <div id="productDetailContainer" class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden"></div>
+    </section>
+
+    <!-- VIEW 4: CART -->
+    <section id="view-cart" class="view-section space-y-4">
+      <h2 id="cartHeading" class="text-xl font-black text-navy">السلة وإتمام الطلب 🛒</h2>
+      <div id="cartEmptyView" class="bg-white rounded-2xl p-8 text-center shadow-sm border border-gray-100">
+        <div class="text-5xl mb-3">🛒</div>
+        <h3 id="cartEmptyTitle" class="text-lg font-black text-navy">سلتك فاضية حالياً</h3>
+        <p id="cartEmptyDesc" class="text-sm text-gray-500 mt-1">تصفح منتجات التجار في مدينتك وأضف اللي محتاجه.</p>
+        <button type="button" id="cartShopNowBtn" onclick="switchView('home')" class="mt-4 bg-buyYellow hover:bg-amber-400 text-navy font-black px-6 py-3 rounded-xl shadow text-sm">تسوق الآن</button>
+      </div>
+
+      <div id="cartContentView" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div id="cartItemsList" class="lg:col-span-2 space-y-3"></div>
+        <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-100 space-y-4 h-fit">
+          <h3 id="orderSummaryTitle" class="font-black text-base text-navy border-b pb-2">ملخص الطلب</h3>
+          <div class="space-y-1.5 text-sm font-bold text-gray-700">
+            <div class="flex justify-between"><span id="subtotalLabel">المجموع الفرعي:</span><span id="cartSubtotal">0 ج</span></div>
+            <div class="flex justify-between"><span id="deliveryLabel">التوصيل:</span><span id="cartDelivery">0 ج</span></div>
+            <div class="flex justify-between text-base font-black text-navy pt-2 border-t">
+              <span id="totalLabel">الإجمالي:</span><span id="cartTotal" class="text-priceRed">0 ج</span>
+            </div>
+          </div>
+
+          <form id="checkoutForm" onsubmit="submitOrder(event)" class="space-y-3 pt-2 border-t text-sm">
+            <div>
+              <label id="lblOrderName" class="block text-xs font-extrabold text-gray-700 mb-1">اسم المستلم *</label>
+              <input id="orderName" required type="text" placeholder="الاسم بالكامل" class="w-full p-2.5 border border-gray-300 rounded-xl font-semibold focus:outline-none focus:border-brand" />
+            </div>
+            <div>
+              <label id="lblOrderPhone" class="block text-xs font-extrabold text-gray-700 mb-1">رقم الموبايل *</label>
+              <input id="orderPhone" required type="tel" placeholder="01xxxxxxxxx" class="w-full p-2.5 border border-gray-300 rounded-xl font-semibold focus:outline-none focus:border-brand" />
+            </div>
+            <div>
+              <label id="lblOrderAddress" class="block text-xs font-extrabold text-gray-700 mb-1">العنوان بالتفصيل *</label>
+              <input id="orderAddress" required type="text" placeholder="المدينة، الحي، الشارع، رقم العمارة" class="w-full p-2.5 border border-gray-300 rounded-xl font-semibold focus:outline-none focus:border-brand" />
+            </div>
+            <div class="space-y-2">
+              <label id="lblPayMethod" class="block text-xs font-extrabold text-gray-700">طريقة الدفع *</label>
+              <label class="flex items-center gap-2 bg-gray-50 border border-gray-200 p-2.5 rounded-xl cursor-pointer font-bold text-xs">
+                <input type="radio" name="orderPayMethod" value="cash" checked onchange="toggleWalletNote()" class="accent-brand" />
+                <span id="payCashLabel">الدفع عند الاستلام (كاش)</span>
+              </label>
+              <label class="flex items-center gap-2 bg-gray-50 border border-gray-200 p-2.5 rounded-xl cursor-pointer font-bold text-xs">
+                <input type="radio" name="orderPayMethod" value="wallet" onchange="toggleWalletNote()" class="accent-brand" />
+                <span id="payWalletLabel">محفظة إلكترونية / أورنج كاش</span>
+              </label>
+              <div id="walletPayNote" class="hidden bg-amber-50 border border-brand/50 rounded-xl p-3 text-xs font-bold text-navy leading-relaxed">
+                حوّل إجمالي الطلب على رقم المحفظة الإلكترونية / أورنج كاش <b class="text-priceRed select-all">01284844575</b>، ثم اضغط تأكيد الطلب وسيتواصل معك التاجر فوراً.
+              </div>
+            </div>
+            <button type="submit" id="confirmOrderBtn" class="w-full bg-buyYellow hover:bg-amber-400 active:scale-95 text-navy font-black py-3 rounded-xl shadow transition">تأكيد الطلب الآن ✅</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: SELL / ADD PRODUCT -->
+    <section id="view-sell" class="view-section space-y-5">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 id="sellHeading" class="text-xl font-black text-navy">أضف منتجك في وصّلّي 🏪</h2>
+            <p id="sellSubtitle" class="text-xs sm:text-sm text-gray-500 font-semibold mt-0.5">منتجك يظهر فوراً للمشترين بصورته جنب الاسم.</p>
+          </div>
+          <span id="freeProductBadge" class="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-black px-3 py-1.5 rounded-full">
+            + أول منتج مجاني 🎁 (0 ج.م)
+          </span>
+        </div>
+
+        <div id="freeProductBanner" class="mt-3 bg-emerald-50 border-2 border-emerald-400 text-emerald-900 rounded-2xl p-3.5 text-sm font-black flex items-center gap-2">
+          <span class="text-xl">🎁</span>
+          <span id="freeBannerText">أول منتج لك مجاني بالكامل! اعرض منتجك الأول بـ 0 ج.م بدون أي اشتراك أو تحويل.</span>
+        </div>
+
+        <form id="addProductForm" onsubmit="submitNewProduct(event)" class="mt-4 space-y-3.5 text-sm">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label id="lblPName" class="block text-xs font-extrabold text-gray-700 mb-1">اسم المنتج *</label>
+              <input id="pName" type="text" required placeholder="مثال: موبايل سامسونج A15" class="w-full p-2.5 border border-gray-300 rounded-xl font-semibold focus:outline-none focus:border-brand" />
+            </div>
+            <div>
+              <label id="lblPCat" class="block text-xs font-extrabold text-gray-700 mb-1">القسم *</label>
+              <select id="pCategory" required class="w-full p-2.5 border border-gray-300 rounded-xl font-bold bg-gray-50 focus:outline-none focus:border-brand"></select>
+            </div>
+            <div>
+              <label id="lblPCond" class="block text-xs font-extrabold text-gray-700 mb-1">حالة المنتج *</label>
+              <select id="pCondition" required class="w-full p-2.5 border border-gray-300 rounded-xl font-bold bg-gray-50 focus:outline-none focus:border-brand"></select>
+            </div>
+          </div>
+
+          <!-- Images & Video Upload -->
+          <div class="bg-amber-50/70 border-2 border-dashed border-brand/70 rounded-2xl p-4 space-y-3">
+            <div id="mediaBoxTitle" class="text-xs font-black text-navy">📸 صور وفيديو المنتج (تظهر واضحة جنب اسم المنتج)</div>
+            <div>
+              <label id="lblPImgs" class="block text-xs font-extrabold text-gray-700 mb-1">اختر صور المنتج (يمكنك اختيار أكثر من صورة)</label>
+              <input id="pImage" type="file" accept="image/*" multiple onchange="handleProductImageUpload(event)" class="w-full text-xs bg-white file:mx-2 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-brand file:text-navy cursor-pointer border border-gray-200 rounded-xl p-1.5" />
+              <div id="pImagePreviewWrap" class="hidden mt-2 flex flex-wrap items-center gap-2 bg-white p-2 rounded-xl border border-gray-200"></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label id="lblPVidFile" class="block text-xs font-extrabold text-gray-700 mb-1">فيديو المنتج (ملف - اختياري)</label>
+                <input id="pVideoFile" type="file" accept="video/*" onchange="handleProductVideoUpload(event)" class="w-full text-xs bg-white file:mx-2 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-navy file:text-white cursor-pointer border border-gray-200 rounded-xl p-1.5" />
+              </div>
+              <div>
+                <label id="lblPVidUrl" class="block text-xs font-extrabold text-gray-700 mb-1">أو رابط فيديو مباشر (اختياري)</label>
+                <input id="pVideoUrl" type="url" placeholder="https://example.com/video.mp4" class="w-full p-2.5 bg-white border border-gray-300 rounded-xl text-xs font-semibold focus:outline-none focus:border-brand" />
+              </div>
+            </div>
+            <div id="pVideoPreviewWrap" class="hidden mt-1 bg-white p-2 rounded-xl border border-gray-200">
+              <video id="pVideoPreview" controls class="w-full max-h-48 rounded-xl bg-black"></video>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div>
+              <label id="lblPPrice" class="block text-xs font-extrabold text-gray-700 mb-1">السعر *</label>
+              <input id="pPrice" type="number" min="1" required placeholder="1000" class="w-full p-2.5 border border-gray-300 rounded-xl font-semibold focus:outline-none focus:border-brand" />
+            </div>
+            <div>
+              <label id="lblPOldPrice" class="block text-xs font-extrabold text-gray-700 mb-1">قبل الخصم (اختياري)</label>
+              <input id="pOldPrice" type="number" min="1" placeholder="1200" class="w-full p-2.5 border border-gray-300 rounded-xl font-semibold focus:outline-none focus:border-brand" />
+            </div>
+            <div class="col-span-2 sm:col-span-1">
+              <label id="lblPDelivery" class="block text-xs font-extrabold text-gray-700 mb-1">سعر التوصيل *</label>
+              <input id="pDelivery" type="number" min="0" required value="25" class="w-full p-2.5 border border-gray-300 rounded-xl font-semibold focus:outline-none focus:border-brand" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label id="lblPGov" class="block text-xs font-extrabold text-gray-700 mb-1">المحافظة / المنطقة *</label>
+              <select id="pGov" required onchange="onSellerGovChange()" class="w-full p-2.5 border border-gray-300 rounded-xl font-bold bg-gray-50 focus:outline-none focus:border-brand"></select>
+            </div>
+            <div>
+              <label id="lblPCity" class="block text-xs font-extrabold text-gray-700 mb-1">المدينة *</label>
+              <select id="pCity" required class="w-full p-2.5 border border-gray-300 rounded-xl font-bold bg-gray-50 focus:outline-none focus:border-brand"></select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label id="lblPMerchant" class="block text-xs font-extrabold text-gray-700 mb-1">اسم المتجر / التاجر *</label>
+              <input id="pMerchant" type="text" required placeholder="مثال: متجر العاشر" class="w-full p-2.5 border border-gray-300 rounded-xl font-semibold focus:outline-none focus:border-brand" />
+            </div>
+            <div>
+              <label id="lblPPhone" class="block text-xs font-extrabold text-gray-700 mb-1">رقم هاتف / واتساب التاجر *</label>
+              <input id="pPhone" type="tel" required placeholder="01xxxxxxxxx" class="w-full p-2.5 border border-gray-300 rounded-xl font-semibold focus:outline-none focus:border-brand" />
+            </div>
+          </div>
+
+          <div>
+            <label id="lblPDesc" class="block text-xs font-extrabold text-gray-700 mb-1">وصف المنتج *</label>
+            <textarea id="pDesc" rows="3" required placeholder="اكتب حالة المنتج، المواصفات، وأي تفاصيل مهمة للمشتري..." class="w-full p-2.5 border border-gray-300 rounded-xl font-semibold focus:outline-none focus:border-brand"></textarea>
+          </div>
+
+          <div id="paidPlanRequiredBox" class="hidden bg-amber-50 border-2 border-brand rounded-2xl p-4 space-y-3">
+            <div id="paidPlanNotice" class="text-sm font-black text-navy">
+              ⚠️ لقد استخدمت منتجك المجاني الأول — اختر باقة وارفع إيصال التحويل على <b class="text-priceRed select-all">01284844575</b> (محفظة إلكترونية / أورنج كاش):
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-bold">
+              <label class="flex items-center gap-2 bg-white border border-gray-300 p-3 rounded-xl cursor-pointer">
+                <input type="radio" name="sellerPlan" value="basic" checked class="accent-brand" />
+                <span id="planOptBasic">عادي (20 ج / شهر)</span>
+              </label>
+              <label class="flex items-center gap-2 bg-white border border-gray-300 p-3 rounded-xl cursor-pointer">
+                <input type="radio" name="sellerPlan" value="pro" class="accent-brand" />
+                <span id="planOptPro">مميز (40 ج / شهر)</span>
+              </label>
+            </div>
+            <div>
+              <label id="lblPReceipt" class="block text-xs font-extrabold text-gray-700 mb-1">ارفع صورة إيصال التحويل (مطلوب) *</label>
+              <input id="pPlanReceipt" type="file" accept="image/*" onchange="handleSellerPlanReceiptUpload(event)" class="w-full text-xs file:mx-2 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-navy file:text-white cursor-pointer border border-gray-200 rounded-xl p-1.5 bg-white" />
+            </div>
+          </div>
+
+          <button id="submitProductBtn" type="submit" class="w-full bg-brand hover:bg-amber-500 active:scale-95 text-navy font-black py-3 rounded-xl shadow transition">نشر أول منتج مجاناً الآن 🎁</button>
+        </form>
+      </div>
+
+      <!-- Plans -->
+      <div class="space-y-3">
+        <h3 id="plansHeading" class="text-lg font-black text-navy">باقات اشتراك التجار والإعلانات 💎</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-white rounded-2xl p-5 border-2 border-brand shadow-sm text-center flex flex-col">
+            <h4 id="plan1Title" class="font-black text-lg text-navy">متجر عادي</h4>
+            <div id="plan1Price" class="text-2xl font-black text-priceRed my-2">20 ج / شهر</div>
+            <ul id="plan1List" class="text-xs font-bold text-gray-600 space-y-1.5 mb-4 flex-1">
+              <li>✅ حتى 20 منتج</li>
+              <li>✅ شات مباشر مع المشتري</li>
+              <li>✅ توصيل من التاجر</li>
+            </ul>
+            <button type="button" onclick="openPlanPaymentModal('basic')" class="plan-sub-btn w-full bg-navy text-white font-black py-2.5 rounded-xl text-sm">اشترك الآن</button>
+          </div>
+          <div class="bg-navy text-white rounded-2xl p-5 border-2 border-navy shadow-md text-center flex flex-col">
+            <div id="plan2Tag" class="text-xs font-black text-brand mb-1">⭐ الأكثر طلباً</div>
+            <h4 id="plan2Title" class="font-black text-lg">متجر مميز</h4>
+            <div id="plan2Price" class="text-2xl font-black text-brand my-2">40 ج / شهر</div>
+            <ul id="plan2List" class="text-xs font-bold text-white/85 space-y-1.5 mb-4 flex-1">
+              <li>✅ منتجات غير محدودة</li>
+              <li>✅ أولوية الظهور في البحث</li>
+              <li>✅ إعلان بانر مجاني</li>
+            </ul>
+            <button type="button" onclick="openPlanPaymentModal('pro')" class="plan-sub-btn w-full bg-brand text-navy font-black py-2.5 rounded-xl text-sm">اشترك الآن</button>
+          </div>
+          <div class="bg-white rounded-2xl p-5 border-2 border-dashed border-brand shadow-sm text-center flex flex-col">
+            <h4 id="plan3Title" class="font-black text-lg text-navy">إعلان مميز</h4>
+            <div id="plan3Price" class="text-2xl font-black text-priceRed my-2">50 ج / يوم</div>
+            <ul id="plan3List" class="text-xs font-bold text-gray-600 space-y-1.5 mb-4 flex-1">
+              <li>📢 بانر في أول الصفحة: 50ج/يوم</li>
+              <li>🎁 أول مرة إعلان: 20ج فقط</li>
+              <li>🚀 وصول أسرع لمدينتك</li>
+            </ul>
+            <button type="button" id="plan3Btn" onclick="openAdPaymentModal()" class="w-full bg-brand text-navy font-black py-2.5 rounded-xl text-sm">احجز إعلان</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 6: ACCOUNT & ADMIN -->
+    <section id="view-account" class="view-section space-y-4">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 id="accountHeading" class="text-xl font-black text-navy">حسابي ولوحة الأدمن 👑</h2>
+            <p id="accountSub" class="text-xs text-gray-500 font-semibold">إدارة المنتجات، الطلبات، الشكاوى، وإيصالات التحويل</p>
+          </div>
+          <button type="button" id="adminLogoutBtn" onclick="adminLogout()" class="hidden text-xs font-bold bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-lg">تسجيل خروج</button>
+        </div>
+
+        <div id="adminLoginBox" class="max-w-sm mx-auto py-4 space-y-3">
+          <div id="adminNoticeBox" class="bg-amber-50 border border-brand/40 rounded-xl p-3 text-xs font-bold text-amber-900">
+            الدخول متاح فقط للإيميل المصرح به للمدير: <b dir="ltr">*********@gmail.com</b>
+          </div>
+          <input id="adminEmail" type="email" placeholder="البريد الإلكتروني" class="w-full p-3 border border-gray-300 rounded-xl text-sm font-semibold focus:outline-none focus:border-brand" />
+          <input id="adminPassword" type="password" placeholder="كلمة المرور" class="w-full p-3 border border-gray-300 rounded-xl text-sm font-semibold focus:outline-none focus:border-brand" />
+          <button type="button" id="adminLoginBtn" onclick="adminLogin('account')" class="w-full bg-navy hover:bg-navyLight text-white font-black py-3 rounded-xl shadow transition">دخول للوحة الأدمن 👑</button>
+        </div>
+
+        <div id="adminDashboard" class="hidden space-y-6">
+          <div class="bg-emerald-50 border border-emerald-300 rounded-xl p-3 text-xs font-black text-emerald-900 flex items-center justify-between">
+            <span id="adminAiUnlimitedNotice">👑 وضع الأدمن مفعّل — مساعد «اسأل وصّلّي» مفتوح لك بلا حدود (∞)</span>
+            <button type="button" id="adminOpenAiBtn" onclick="openAiAssistantModal()" class="bg-emerald-600 text-white px-3 py-1 rounded-lg">افتح الـ AI</button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+            <div class="bg-amber-50 border border-brand/30 p-3 rounded-2xl">
+              <div id="statProdLabel" class="text-xs font-bold text-gray-600">المنتجات</div>
+              <div id="statProducts" class="text-2xl font-black text-navy">0</div>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-2xl">
+              <div id="statOrdLabel" class="text-xs font-bold text-gray-600">الطلبات</div>
+              <div id="statOrders" class="text-2xl font-black text-emerald-700">0</div>
+            </div>
+            <div class="bg-blue-50 border border-blue-200 p-3 rounded-2xl">
+              <div id="statRecLabel" class="text-xs font-bold text-gray-600">إيصالات التحويل</div>
+              <div id="statReceipts" class="text-2xl font-black text-blue-700">0</div>
+            </div>
+            <div class="bg-red-50 border border-red-200 p-3 rounded-2xl">
+              <div id="statCmpLabel" class="text-xs font-bold text-gray-600">الشكاوى</div>
+              <div id="statComplaints" class="text-2xl font-black text-red-700">0</div>
+            </div>
+          </div>
+
+          <div>
+            <h3 id="admSecProd" class="font-black text-navy mb-2">📦 المنتجات المعروضة</h3>
+            <div id="adminProductsList" class="space-y-2"></div>
+          </div>
+          <div>
+            <h3 id="admSecOrd" class="font-black text-navy mb-2">🧾 الطلبات الواردة</h3>
+            <div id="adminOrdersList" class="space-y-2"></div>
+          </div>
+          <div>
+            <h3 id="admSecRec" class="font-black text-navy mb-2">💳 إيصالات التحويل (01284844575)</h3>
+            <div id="adminReceiptsList" class="space-y-2"></div>
+          </div>
+          <div>
+            <h3 id="admSecCmp" class="font-black text-navy mb-2">📩 شكاوى ورسائل خدمة العملاء</h3>
+            <div id="adminComplaintsList" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 7: CHATS -->
+    <section id="view-chats" class="view-section space-y-4">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-gray-100">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 id="chatsHeading" class="text-xl font-black text-navy">المحادثات 💬</h2>
+            <p id="chatsSub" class="text-xs text-gray-500 font-semibold">رسائل التجار والعملاء المحفوظة</p>
+          </div>
+          <button type="button" id="chatsHomeBtn" onclick="switchView('home')" class="text-xs font-bold bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-lg">الرئيسية</button>
+        </div>
+        <div id="chatsListContainer" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= MOBILE BOTTOM NAV (ALWAYS VISIBLE) ================= -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-gray-200 shadow-[0_-4px_20px_rgba(0,0,0,0.08)] z-30">
+    <div class="grid grid-cols-5 items-end px-1 pt-1.5 pb-1">
+      <button type="button" onclick="switchView('home')" data-nav="home" class="bottom-nav-btn flex flex-col items-center justify-center gap-0.5 text-navy pb-1.5 pt-1">
+        <span class="text-xl leading-none">🏠</span>
+        <span id="mobNavHome" class="text-[10px] font-extrabold">الرئيسية</span>
+      </button>
+
+      <button type="button" onclick="switchView('categories')" data-nav="categories" class="bottom-nav-btn flex flex-col items-center justify-center gap-0.5 text-gray-500 pb-1.5 pt-1">
+        <span class="text-xl leading-none">📂</span>
+        <span id="mobNavCats" class="text-[10px] font-extrabold">الأقسام</span>
+      </button>
+
+      <!-- Big Glowing Center AI Button (Upper Egyptian / صعيدي wearing orange) -->
+      <div class="flex flex-col items-center justify-end pb-1">
+        <button
+          type="button"
+          onclick="openAiAssistantModal()"
+          aria-label="اسأل وصّلّي"
+          class="ai-center-btn -mt-9 w-16 h-16 rounded-full bg-gradient-to-br from-[#ffb703] via-[#ff9900] to-[#ff6a00] border-4 border-white flex items-center justify-center shadow-2xl active:scale-95 transition-transform focus:outline-none overflow-hidden ring-2 ring-brand/40"
+        >
+          <svg viewBox="0 0 64 64" class="w-12 h-12 mt-1" xmlns="http://www.w3.org/2000/svg">
+            <path d="M14 64C14 47 21 40 32 40C43 40 50 47 50 64Z" fill="#e65100"/>
+            <path d="M27 41L32 54L37 41Z" fill="#ffb703"/>
+            <line x1="32" y1="41" x2="32" y2="59" stroke="#131921" stroke-width="1.5"/>
+            <rect x="28" y="35" width="8" height="7" rx="2" fill="#d99b66"/>
+            <ellipse cx="32" cy="27" rx="10" ry="11" fill="#e0a972"/>
+            <ellipse cx="32" cy="17" rx="13.5" ry="7.2" fill="#ffffff"/>
+            <path d="M19.5 16.5C24 12.5 40 12.5 44.5 16.5C41 20.5 23 20.5 19.5 16.5Z" fill="#f1f5f9"/>
+            <path d="M22 13.5C27 10.5 37 10.5 42 13.5" stroke="#cbd5e1" stroke-width="1.5" fill="none"/>
+            <circle cx="28" cy="26" r="1.5" fill="#131921"/>
+            <circle cx="36" cy="26" r="1.5" fill="#131921"/>
+            <path d="M25.5 31.8C28 29.8 30.5 30.8 32 31.3C33.5 30.8 36 29.8 38.5 31.8C37 33.1 34 33.1 32 32.1C30 33.1 27 33.1 25.5 31.8Z" fill="#1f2937"/>
+            <path d="M29.5 34.4C31 35.6 33 35.6 34.5 34.4" stroke="#8a4b2a" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+          </svg>
+        </button>
+        <span id="aiCenterQuotaBadge" class="text-[9px] font-black text-brandDark mt-0.5 leading-none">5/5</span>
+      </div>
+
+      <button type="button" onclick="switchView('cart')" data-nav="cart" class="bottom-nav-btn relative flex flex-col items-center justify-center gap-0.5 text-gray-500 pb-1.5 pt-1">
+        <span class="text-xl leading-none">🛒</span>
+        <span id="mobNavCart" class="text-[10px] font-extrabold">السلة</span>
+        <span id="mobileCartBadge" class="absolute -top-0.5 left-1/2 translate-x-1 bg-brand text-navy text-[9px] font-black min-w-[17px] h-[17px] px-1 rounded-full flex items-center justify-center border border-white">0</span>
+      </button>
+
+      <button type="button" onclick="switchView('account')" data-nav="account" class="bottom-nav-btn flex flex-col items-center justify-center gap-0.5 text-gray-500 pb-1.5 pt-1">
+        <span class="text-xl leading-none">👑</span>
+        <span id="mobNavAccount" class="text-[10px] font-extrabold">حسابي</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ================= MODAL BACKDROP ================= -->
+  <div id="modalBackdrop" onclick="closeModals()" class="hidden fixed inset-0 bg-black/50 backdrop-blur-[1px] z-40"></div>
+
+  <!-- AI Assistant Modal ("اسأل وصّلّي") -->
+  <div id="aiAssistantModal" class="hidden fixed inset-0 sm:inset-auto sm:left-1/2 sm:-translate-x-1/2 sm:top-1/2 sm:-translate-y-1/2 w-full sm:max-w-md h-full sm:h-[85vh] flex flex-col bg-[#fffdf7] sm:rounded-3xl shadow-2xl z-50 overflow-hidden sm:border sm:border-brand/40">
+    <div class="bg-gradient-to-l from-[#ff9900] via-[#ffb703] to-[#ff8c00] text-white px-4 py-3.5 flex items-center justify-between shrink-0 shadow-sm">
+      <div class="w-10"></div>
+      <div class="text-center">
+        <h3 id="aiModalTitle" class="font-black text-lg leading-tight text-white">اسأل وصّلّي</h3>
+        <p id="aiModalQuotaLabel" class="text-[11px] text-white/95 font-bold">المتبقي اليوم: 5 / 5</p>
+      </div>
+      <button type="button" onclick="closeModals()" class="w-10 h-10 rounded-2xl bg-white text-navy hover:bg-gray-100 font-black text-lg flex items-center justify-center shadow">→</button>
+    </div>
+
+    <div id="aiMessages" class="p-4 flex-1 overflow-y-auto space-y-3 bg-[#fffdf7]">
+      <div class="flex flex-col items-center justify-center text-center py-6 px-3 space-y-3">
+        <div class="w-36 h-36 rounded-full bg-gradient-to-b from-amber-100 via-orange-100 to-amber-50 border-4 border-brand/50 shadow-xl flex items-center justify-center overflow-hidden">
+          <svg viewBox="0 0 64 64" class="w-32 h-32 mt-2" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 64C12 46 20 39 32 39C44 39 52 46 52 64Z" fill="#e65100"/>
+            <path d="M26 40L32 54L38 40Z" fill="#ffb703"/>
+            <line x1="32" y1="40" x2="32" y2="60" stroke="#131921" stroke-width="1.5"/>
+            <rect x="27.5" y="34" width="9" height="8" rx="2.5" fill="#d99b66"/>
+            <ellipse cx="32" cy="26" rx="10.5" ry="11.5" fill="#e0a972"/>
+            <ellipse cx="32" cy="16" rx="14" ry="7.5" fill="#ffffff"/>
+            <path d="M19 15.5C24 11.5 40 11.5 45 15.5C41 19.5 23 19.5 19 15.5Z" fill="#f1f5f9"/>
+            <path d="M21.5 12.5C27 9.5 37 9.5 42.5 12.5" stroke="#cbd5e1" stroke-width="1.5" fill="none"/>
+            <circle cx="28" cy="25" r="1.5" fill="#131921"/>
+            <circle cx="36" cy="25" r="1.5" fill="#131921"/>
+            <path d="M25 31.2C27.8 29 30.5 30.2 32 30.8C33.5 30.2 36.2 29 39 31.2C37.2 32.8 34 32.8 32 31.6C30 32.8 26.8 32.8 25 31.2Z" fill="#1f2937"/>
+            <path d="M29.2 34C31 35.4 33 35.4 34.8 34" stroke="#8a4b2a" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+          </svg>
+        </div>
+        <div id="aiWelcomeText" class="text-base sm:text-lg font-black text-navy leading-relaxed max-w-xs">
+          أهلاً بيك في <span class="text-brandDark">وصّلّي</span>، أنا مساعدك الذكي وجاهز أرد على أي سؤال
+        </div>
+      </div>
+    </div>
+
+    <div id="aiQuotaExhaustedBanner" class="hidden px-4 py-2.5 bg-red-50 border-t border-red-200 text-xs font-bold text-red-700 text-center"></div>
+
+    <div class="p-3 border-t border-amber-200/70 bg-white flex items-center gap-2 shrink-0">
+      <input id="aiInput" type="text" onkeydown="if(event.key==='Enter'){sendAiMessage();}" placeholder="اكتب رسالتك هنا..." class="flex-1 p-3 border-2 border-brand/50 rounded-2xl text-sm font-semibold focus:outline-none focus:border-brand bg-amber-50/30" />
+      <button type="button" id="aiSendBtn" onclick="sendAiMessage()" class="bg-gradient-to-l from-brand to-brandDark hover:opacity-95 text-white font-black px-5 py-3 rounded-2xl text-sm shadow transition">إرسال</button>
+    </div>
+  </div>
+
+  <!-- Admin Login Modal -->
+  <div id="adminModal" class="hidden fixed inset-x-3 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 top-1/2 -translate-y-1/2 w-auto sm:w-full max-w-sm bg-white rounded-3xl shadow-2xl z-50 overflow-hidden">
+    <div class="bg-navy text-white px-5 py-4 flex items-center justify-between">
+      <h3 id="modalAdminTitle" class="font-black text-base">دخول الأدمن 👑</h3>
+      <button type="button" onclick="closeModals()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-bold">✕</button>
+    </div>
+    <div class="p-5 space-y-3">
+      <div id="modalAdminNotice" class="bg-amber-50 border border-brand/40 rounded-xl p-3 text-xs font-bold text-amber-900">
+        الدخول متاح فقط للإيميل المصرح به للمدير: <b dir="ltr">*********@gmail.com</b>
+      </div>
+      <input id="modalAdminEmail" type="email" placeholder="البريد الإلكتروني" class="w-full p-3 border border-gray-300 rounded-xl text-sm font-semibold focus:outline-none focus:border-brand" />
+      <input id="modalAdminPassword" type="password" placeholder="كلمة المرور" class="w-full p-3 border border-gray-300 rounded-xl text-sm font-semibold focus:outline-none focus:border-brand" />
+      <button type="button" id="modalAdminBtn" onclick="adminLogin('modal')" class="w-full bg-navy hover:bg-navyLight text-white font-black py-3 rounded-xl shadow transition">دخول للوحة الأدمن 👑</button>
+    </div>
+  </div>
+
+  <!-- Customer Support Modal -->
+  <div id="supportModal" class="hidden fixed inset-x-3 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 top-1/2 -translate-y-1/2 w-auto sm:w-full max-w-md max-h-[90vh] overflow-y-auto bg-white rounded-3xl shadow-2xl z-50">
+    <div class="bg-navy text-white px-5 py-4 flex items-center justify-between sticky top-0">
+      <h3 id="supportModalTitle" class="font-black text-base">خدمة العملاء والشكاوى 💬</h3>
+      <button type="button" onclick="closeModals()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-bold">✕</button>
+    </div>
+    <form onsubmit="submitComplaint(event)" class="p-5 space-y-3 text-sm">
+      <p id="supportModalDesc" class="text-xs font-bold text-gray-600">اكتب شكوتك أو استفسارك وهتوصل فوراً للوحة تحكم الإدارة.</p>
+      <input id="compName" required type="text" placeholder="الاسم بالكامل" class="w-full p-2.5 border border-gray-300 rounded-xl font-semibold focus:outline-none focus:border-brand" />
+      <input id="compPhone" required type="tel" placeholder="رقم الموبايل 01xxxxxxxxx" class="w-full p-2.5 border border-gray-300 rounded-xl font-semibold focus:outline-none focus:border-brand" />
+      <input id="compSubject" required type="text" placeholder="عنوان المشكلة" class="w-full p-2.5 border border-gray-300 rounded-xl font-semibold focus:outline-none focus:border-brand" />
+      <textarea id="compMessage" rows="3" required placeholder="اشرح المشكلة بالتفصيل..." class="w-full p-2.5 border border-gray-300 rounded-xl font-semibold focus:outline-none focus:border-brand"></textarea>
+      <button type="submit" id="supportSubmitBtn" class="w-full bg-brand hover:bg-amber-500 text-navy font-black py-3 rounded-xl shadow">إرسال الشكوى للإدارة ✅</button>
+    </form>
+  </div>
+
+  <!-- Payment Receipt Modal -->
+  <div id="paymentModal" class="hidden fixed inset-x-3 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 top-1/2 -translate-y-1/2 w-auto sm:w-full max-w-md max-h-[90vh] overflow-y-auto bg-white rounded-3xl shadow-2xl z-50">
+    <div class="bg-navy text-white px-5 py-4 flex items-center justify-between sticky top-0">
+      <h3 id="payModalTitle" class="font-black text-base">تأكيد الدفع عبر المحفظة الإلكترونية 💳</h3>
+      <button type="button" onclick="closeModals()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-bold">✕</button>
+    </div>
+    <form onsubmit="submitPaymentReceipt(event)" class="p-5 space-y-4 text-sm">
+      <div class="bg-amber-50 border border-brand/40 rounded-2xl p-3 text-xs font-bold text-navy space-y-1">
+        <div id="payPurposeLabel" class="text-gray-600">الغرض من الدفع:</div>
+        <div id="payModalPurpose" class="text-sm font-black"></div>
+      </div>
+      <p id="payInstructions" class="text-xs font-bold text-gray-700 leading-relaxed">
+        حوّل المبلغ على رقم المحفظة الإلكترونية / أورنج كاش <b class="text-priceRed select-all">01284844575</b>، ثم ارفع صورة الإيصال هنا.
+      </p>
+      <input id="receiptSender" required type="text" placeholder="اسمك أو اسم متجرك" class="w-full p-2.5 border border-gray-300 rounded-xl font-semibold focus:outline-none focus:border-brand" />
+      <input id="receiptFile" required type="file" accept="image/*" onchange="handleReceiptUpload(event)" class="w-full text-xs file:mx-2 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-black file:bg-brand file:text-navy cursor-pointer border border-gray-200 rounded-xl p-1.5" />
+      <button type="submit" id="paySubmitBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3 rounded-xl shadow">إرسال الإيصال ✅</button>
+    </form>
+  </div>
+
+  <!-- Merchant Chat Modal -->
+  <div id="chatModal" class="hidden fixed inset-x-3 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 top-1/2 -translate-y-1/2 w-auto sm:w-full max-w-md max-h-[90vh] flex flex-col bg-white rounded-3xl shadow-2xl z-50 overflow-hidden">
+    <div class="bg-navy text-white px-4 py-3.5 flex items-center justify-between gap-2 shrink-0">
+      <div class="min-w-0">
+        <h3 id="chatTitle" class="font-black text-sm sm:text-base truncate">شات مع التاجر 💬</h3>
+        <p id="chatSubtitle" class="text-[11px] text-white/75 truncate"></p>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <a id="chatCallBtn" href="tel:" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black px-2.5 py-1.5 rounded-xl flex items-center gap-1">📞 <span id="callBtnLabel">اتصال</span></a>
+        <button type="button" onclick="closeModals()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 font-bold">✕</button>
+      </div>
+    </div>
+    <div id="chatMessages" class="p-4 flex-1 overflow-y-auto bg-gray-50 space-y-2.5 min-h-[220px] max-h-[340px]"></div>
+    <div class="p-2.5 border-t bg-white space-y-2 shrink-0">
+      <div class="flex items-center gap-2 text-xs font-bold">
+        <label class="cursor-pointer bg-amber-50 hover:bg-amber-100 text-navy border border-brand/40 px-2.5 py-1.5 rounded-xl flex items-center gap-1">
+          <span>📷 <span id="chatImgLabel">صورة</span></span>
+          <input type="file" accept="image/*" class="hidden" onchange="sendChatMedia(event, 'image')" />
+        </label>
+        <label class="cursor-pointer bg-sky-50 hover:bg-sky-100 text-navy border border-sky-200 px-2.5 py-1.5 rounded-xl flex items-center gap-1">
+          <span>🎥 <span id="chatVidLabel">فيديو</span></span>
+          <input type="file" accept="video/*" class="hidden" onchange="sendChatMedia(event, 'video')" />
+        </label>
+        <span id="chatAutoSavedLabel" class="text-[10px] text-gray-400 ms-auto">محفوظ تلقائياً</span>
+      </div>
+      <div class="flex gap-2">
+        <input id="chatInput" type="text" onkeydown="if(event.key==='Enter'){sendChatMessage();}" placeholder="اكتب رسالتك..." class="flex-1 p-2.5 border border-gray-300 rounded-xl text-sm font-semibold focus:outline-none focus:border-brand" />
+        <button type="button" id="chatSendBtn" onclick="sendChatMessage()" class="bg-navy text-white font-bold px-4 rounded-xl text-sm">ابعت</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[100] bg-navy text-white px-5 py-3 rounded-2xl shadow-xl border border-brand/50 font-bold text-sm flex items-center gap-2 whitespace-nowrap">
+    <span id="toastIcon">✅</span>
+    <span id="toastText">تم بنجاح</span>
+  </div>
+
+  <!-- ================= MODULE SCRIPT (FIREBASE v11.0.1 + LOCALSTORAGE FALLBACK) ================= -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js';
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+    } from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js';
+
+    const ADMIN_EMAIL = 'kingmonasr02@gmail.com';
+    const ADMIN_PASSWORD = 'kingmoviro11';
+    const WALLET_NUMBER = '01284844575';
+    const CATEGORIES = ['الكل', 'موبايلات', 'ملابس', 'أكل', 'أثاث', 'إلكترونيات', 'مستلزمات بيت', 'مستعمل'];
+
+    const CAT_EN = {
+      'الكل': 'All',
+      'موبايلات': 'Mobiles',
+      'ملابس': 'Clothes',
+      'أكل': 'Food',
+      'أثاث': 'Furniture',
+      'إلكترونيات': 'Electronics',
+      'مستلزمات بيت': 'Home',
+      'مستعمل': 'Used',
+    };
+
+    const COUNTRY_CONFIG = {
+      EG: {
+        code: 'EG',
+        currencyAr: 'ج.م',
+        currencyShortAr: 'ج',
+        currencyEn: 'EGP',
+        basicPlan: 20,
+        proPlan: 40,
+        adDaily: 50,
+        adFirst: 20,
+        defaultDelivery: 25,
+        allRegionsAr: 'كل المحافظات',
+        allRegionsEn: 'All Governorates',
+        regions: {
+          'القاهرة': ['مدينة نصر', 'المعادي', 'شبرا', 'مصر الجديدة', 'التجمع الخامس'],
+          'الجيزة': ['الدقي', 'أكتوبر', 'الوراق', 'الشيخ زايد', 'الهرم'],
+          'الإسكندرية': ['سموحة', 'سيدي بشر', 'العجمي', 'محطة الرمل'],
+          'الشرقية': ['العاشر من رمضان', 'الزقازيق', 'بلبيس', 'منيا القمح'],
+          'الدقهلية': ['المنصورة', 'طلخا', 'ميت غمر'],
+          'البحيرة': ['دمنهور', 'كفر الدوار', 'إيتاي البارود'],
+          'القليوبية': ['بنها', 'شبرا الخيمة', 'العبور'],
+          'الغربية': ['طنطا', 'المحلة الكبرى', 'زفتى'],
+          'المنوفية': ['شبين الكوم', 'السادات', 'أشمون'],
+          'كفر الشيخ': ['كفر الشيخ', 'دسوق', 'بلطيم'],
+          'دمياط': ['دمياط', 'دمياط الجديدة', 'رأس البر'],
+          'بورسعيد': ['بورسعيد', 'بورفؤاد'],
+          'الإسماعيلية': ['الإسماعيلية', 'فايد', 'القنطرة'],
+          'السويس': ['السويس', 'عتاقة', 'الجناين'],
+          'الفيوم': ['الفيوم', 'إطسا', 'سنورس'],
+          'بني سويف': ['بني سويف', 'الواسطى', 'ناصر'],
+          'المنيا': ['المنيا', 'ملوي', 'المنيا الجديدة'],
+          'أسيوط': ['أسيوط', 'ديروط', 'أبوتيج'],
+          'سوهاج': ['سوهاج', 'جرجا', 'أخميم'],
+          'قنا': ['قنا', 'نجع حمادي', 'قوص'],
+          'الأقصر': ['الأقصر', 'الكرنك', 'إسنا'],
+          'أسوان': ['أسوان', 'كوم أمبو', 'إدفو'],
+          'البحر الأحمر': ['الغردقة', 'سفاجا', 'مرسى علم'],
+          'الوادي الجديد': ['الخارجة', 'الداخلة', 'الفرافرة'],
+          'مطروح': ['مرسى مطروح', 'العلمين', 'سيوة'],
+          'شمال سيناء': ['العريش', 'الشيخ زويد', 'رفح'],
+          'جنوب سيناء': ['شرم الشيخ', 'دهب', 'طور سيناء'],
+        },
+        regionEn: {
+          'القاهرة': 'Cairo', 'الجيزة': 'Giza', 'الإسكندرية': 'Alexandria', 'الشرقية': 'Sharqia',
+          'الدقهلية': 'Dakahlia', 'البحيرة': 'Beheira', 'القليوبية': 'Qalyubia', 'الغربية': 'Gharbia',
+          'المنوفية': 'Monufia', 'كفر الشيخ': 'Kafr El Sheikh', 'دمياط': 'Damietta', 'بورسعيد': 'Port Said',
+          'الإسماعيلية': 'Ismailia', 'السويس': 'Suez', 'الفيوم': 'Fayoum', 'بني سويف': 'Beni Suef',
+          'المنيا': 'Minya', 'أسيوط': 'Assiut', 'سوهاج': 'Sohag', 'قنا': 'Qena', 'الأقصر': 'Luxor',
+          'أسوان': 'Aswan', 'البحر الأحمر': 'Red Sea', 'الوادي الجديد': 'New Valley', 'مطروح': 'Matrouh',
+          'شمال سيناء': 'North Sinai', 'جنوب سيناء': 'South Sinai',
+        },
+      },
+      SA: {
+        code: 'SA',
+        currencyAr: 'ر.س',
+        currencyShortAr: 'ر.س',
+        currencyEn: 'SAR',
+        basicPlan: 3,
+        proPlan: 5,
+        adDaily: 7,
+        adFirst: 3,
+        defaultDelivery: 15,
+        allRegionsAr: 'كل المناطق',
+        allRegionsEn: 'All Regions',
+        regions: {
+          'الرياض': ['الرياض', 'الخرج', 'الدرعية', 'المجمعة'],
+          'مكة المكرمة': ['مكة', 'جدة', 'الطائف', 'رابغ'],
+          'المدينة المنورة': ['المدينة المنورة', 'ينبع', 'العلا'],
+          'المنطقة الشرقية': ['الدمام', 'الخبر', 'الظهران', 'الأحساء', 'الجبيل'],
+          'القصيم': ['بريدة', 'عنيزة', 'الرس'],
+          'عسير': ['أبها', 'خميس مشيط', 'بيشة'],
+          'تبوك': ['تبوك', 'ضباء', 'الوجه'],
+          'حائل': ['حائل', 'بقعاء'],
+          'الحدود الشمالية': ['عرعر', 'رفحاء'],
+          'جازان': ['جازان', 'صبيا', 'أبو عريش'],
+          'نجران': ['نجران', 'شرورة'],
+          'الباحة': ['الباحة', 'بلجرشي'],
+          'الجوف': ['سكاكا', 'دومة الجندل', 'القريات'],
+        },
+        regionEn: {
+          'الرياض': 'Riyadh', 'مكة المكرمة': 'Makkah', 'المدينة المنورة': 'Madinah',
+          'المنطقة الشرقية': 'Eastern Province', 'القصيم': 'Qassim', 'عسير': 'Asir',
+          'تبوك': 'Tabuk', 'حائل': 'Hail', 'الحدود الشمالية': 'Northern Borders',
+          'جازان': 'Jazan', 'نجران': 'Najran', 'الباحة': 'Al Bahah', 'الجوف': 'Jawf',
+        },
+      },
+      US: {
+        code: 'US',
+        currencyAr: '$',
+        currencyShortAr: '$',
+        currencyEn: 'USD',
+        basicPlan: 1,
+        proPlan: 3,
+        adDaily: 5,
+        adFirst: 1,
+        defaultDelivery: 8,
+        allRegionsAr: 'كل الولايات',
+        allRegionsEn: 'All States',
+        regions: {
+          'California': ['Los Angeles', 'San Francisco', 'San Diego', 'San Jose'],
+          'Texas': ['Houston', 'Dallas', 'Austin', 'San Antonio'],
+          'New York': ['New York City', 'Buffalo', 'Rochester'],
+          'Florida': ['Miami', 'Orlando', 'Tampa', 'Jacksonville'],
+          'Illinois': ['Chicago', 'Aurora', 'Naperville'],
+          'Michigan': ['Dearborn', 'Detroit', 'Ann Arbor'],
+          'Washington': ['Seattle', 'Bellevue', 'Spokane'],
+          'Georgia': ['Atlanta', 'Savannah'],
+        },
+        regionEn: {},
+      },
+    };
+
+    const I18N = {
+      ar: {
+        langBtn: 'EN',
+        brand: 'وصّلّي',
+        subBrand: 'Wasally',
+        deliverTo: 'التوصيل إلى',
+        searchPh: 'ابحث عن موبايل، لبس، أكل...',
+        aiBtn: 'اسأل وصّلّي',
+        sellBtn: '+ بيع منتجك',
+        adminBtn: 'دخول الأدمن 👑',
+        cartBtn: 'السلة',
+        subHome: '🏠 الرئيسية',
+        subAllCats: '🛍️ كل الأقسام',
+        subMobiles: '📱 موبايلات',
+        subClothes: '👕 ملابس',
+        subFood: '🍔 أكل',
+        subFurniture: '🛋️ أثاث',
+        subUsed: '♻️ مستعمل',
+        subChats: '💬 المحادثات',
+        subSell: '🏪 افتح متجرك',
+        subSupport: '💬 خدمة العملاء',
+        heroBadge: 'سوق محلي عربي وعالمي 🇪🇬🇸🇦🇺🇸',
+        heroTitle: 'اطلب من جارك .. يوصلك في ساعة 🚀',
+        heroSubtitle: 'التجار الحقيقيين من نفس مدينتك ومحافظتك.',
+        heroBrowse: 'تصفح الأقسام',
+        heroFree: '+ أول منتج مجاني 🎁',
+        condLabel: 'حالة المنتج:',
+        condAll: 'الكل',
+        condNew: 'جديد ✨',
+        condUsed: 'مستعمل ♻️',
+        quickMobiles: 'موبايلات',
+        quickMobilesSub: 'جديد ومستعمل',
+        quickUsed: 'سوق المستعمل',
+        quickUsedSub: 'بيع واشتري بسهولة',
+        quickStore: 'افتح متجرك',
+        quickStoreSub: 'أول منتج مجاني!',
+        quickAds: 'اعلن عندنا',
+        viewAll: 'عرض الكل ←',
+        emptyHomeTitle: 'لسه مفيش منتجات معروضة حالياً',
+        emptyHomeNew: 'لسه مفيش منتجات جديدة معروضة حالياً',
+        emptyHomeUsed: 'لسه مفيش منتجات مستعملة معروضة حالياً',
+        emptyHomeDesc: 'كن أول تاجر يعرض منتجه في مدينتك — <b>أول منتج مجاني بالكامل (0) 🎁</b>',
+        emptyHomeAdd: 'أضف أول منتج مجاناً 🚀',
+        catHeading: 'تصفية وبحث المنتجات 🔎',
+        resetFilters: 'مسح الفلاتر',
+        catEmptyTitle: 'لا توجد منتجات مطابقة لبحثك',
+        catEmptyDesc: 'جرب تغيير القسم أو المدينة، أو أضف منتجك الآن مجاناً.',
+        backToProducts: 'رجوع للمنتجات',
+        cartHeading: 'السلة وإتمام الطلب 🛒',
+        cartEmptyTitle: 'سلتك فاضية حالياً',
+        cartEmptyDesc: 'تصفح منتجات التجار في مدينتك وأضف اللي محتاجه.',
+        shopNow: 'تسوق الآن',
+        orderSummary: 'ملخص الطلب',
+        subtotal: 'المجموع الفرعي:',
+        delivery: 'التوصيل:',
+        total: 'الإجمالي:',
+        lblOrderName: 'اسم المستلم *',
+        phOrderName: 'الاسم بالكامل',
+        lblOrderPhone: 'رقم الموبايل *',
+        lblOrderAddress: 'العنوان بالتفصيل *',
+        phOrderAddress: 'المدينة، الحي، الشارع، رقم العمارة',
+        lblPayMethod: 'طريقة الدفع *',
+        payCash: 'الدفع عند الاستلام (كاش)',
+        payWallet: 'محفظة إلكترونية / أورنج كاش',
+        confirmOrder: 'تأكيد الطلب الآن ✅',
+        sellHeading: 'أضف منتجك في وصّلّي 🏪',
+        sellSubtitle: 'منتجك يظهر فوراً للمشترين بصورته جنب الاسم.',
+        freeBadge: '+ أول منتج مجاني 🎁 (0)',
+        freeBanner: 'أول منتج لك مجاني بالكامل! اعرض منتجك الأول بـ 0 بدون أي اشتراك أو تحويل.',
+        lblPName: 'اسم المنتج *',
+        phPName: 'مثال: موبايل سامسونج A15',
+        lblPCat: 'القسم *',
+        lblPCond: 'حالة المنتج *',
+        mediaTitle: '📸 صور وفيديو المنتج (تظهر واضحة جنب اسم المنتج)',
+        lblPImgs: 'اختر صور المنتج (يمكنك اختيار أكثر من صورة)',
+        lblPVidFile: 'فيديو المنتج (ملف - اختياري)',
+        lblPVidUrl: 'أو رابط فيديو مباشر (اختياري)',
+        lblPPrice: 'السعر *',
+        lblPOldPrice: 'قبل الخصم (اختياري)',
+        lblPDelivery: 'سعر التوصيل *',
+        lblPGov: 'المحافظة / المنطقة *',
+        lblPCity: 'المدينة *',
+        lblPMerchant: 'اسم المتجر / التاجر *',
+        phPMerchant: 'مثال: متجر العاشر',
+        lblPPhone: 'رقم هاتف / واتساب التاجر *',
+        lblPDesc: 'وصف المنتج *',
+        phPDesc: 'اكتب حالة المنتج، المواصفات، وأي تفاصيل مهمة للمشتري...',
+        submitFree: 'نشر أول منتج مجاناً الآن 🎁',
+        submitPaid: 'إرسال الإيصال ونشر المنتج 🚀',
+        plansHeading: 'باقات اشتراك التجار والإعلانات 💎',
+        plan1Title: 'متجر عادي',
+        plan1List: '<li>✅ حتى 20 منتج</li><li>✅ شات مباشر مع المشتري</li><li>✅ توصيل من التاجر</li>',
+        plan2Tag: '⭐ الأكثر طلباً',
+        plan2Title: 'متجر مميز',
+        plan2List: '<li>✅ منتجات غير محدودة</li><li>✅ أولوية الظهور في البحث</li><li>✅ إعلان بانر مجاني</li>',
+        plan3Title: 'إعلان مميز',
+        subNow: 'اشترك الآن',
+        bookAd: 'احجز إعلان',
+        accountHeading: 'حسابي ولوحة الأدمن 👑',
+        accountSub: 'إدارة المنتجات، الطلبات، الشكاوى، وإيصالات التحويل',
+        logout: 'تسجيل خروج',
+        adminNotice: 'الدخول متاح فقط للإيميل المصرح به للمدير: <b dir="ltr">*********@gmail.com</b>',
+        emailPh: 'البريد الإلكتروني',
+        passPh: 'كلمة المرور',
+        adminLoginBtn: 'دخول للوحة الأدمن 👑',
+        adminAiNotice: '👑 وضع الأدمن مفعّل — مساعد «اسأل وصّلّي» مفتوح لك بلا حدود (∞)',
+        openAi: 'افتح الـ AI',
+        statProd: 'المنتجات',
+        statOrd: 'الطلبات',
+        statRec: 'إيصالات التحويل',
+        statCmp: 'الشكاوى',
+        admSecProd: '📦 المنتجات المعروضة',
+        admSecOrd: '🧾 الطلبات الواردة',
+        admSecRec: '💳 إيصالات التحويل (01284844575)',
+        admSecCmp: '📩 شكاوى ورسائل خدمة العملاء',
+        supportTitle: 'خدمة العملاء والشكاوى 💬',
+        supportDesc: 'اكتب شكوتك أو استفسارك وهتوصل فوراً للوحة تحكم الإدارة.',
+        compNamePh: 'الاسم بالكامل',
+        compPhonePh: 'رقم الموبايل 01xxxxxxxxx',
+        compSubjectPh: 'عنوان المشكلة',
+        compMsgPh: 'اشرح المشكلة بالتفصيل...',
+        compSubmit: 'إرسال الشكوى للإدارة ✅',
+        payTitle: 'تأكيد الدفع عبر المحفظة الإلكترونية 💳',
+        payPurposeLabel: 'الغرض من الدفع:',
+        paySenderPh: 'اسمك أو اسم متجرك',
+        paySubmit: 'إرسال الإيصال ✅',
+        callBtn: 'اتصال',
+        chatImg: 'صورة',
+        chatVid: 'فيديو',
+        chatSaved: 'محفوظ تلقائياً',
+        chatPh: 'اكتب رسالتك...',
+        chatSend: 'ابعت',
+        chatsHeading: 'المحادثات 💬',
+        chatsSub: 'رسائل التجار والعملاء المحفوظة',
+        homeBtn: 'الرئيسية',
+        mobHome: 'الرئيسية',
+        mobCats: 'الأقسام',
+        mobCart: 'السلة',
+        mobAcc: 'حسابي',
+        aiTitle: 'اسأل وصّلّي',
+        aiRem: 'المتبقي اليوم',
+        aiAdminRem: 'وضع الأدمن: مفتوح بلا حدود 👑',
+        aiWelcome: 'أهلاً بيك في <span class="text-brandDark">وصّلّي</span>، أنا مساعدك الذكي وجاهز أرد على أي سؤال',
+        aiPh: 'اكتب رسالتك هنا...',
+        aiSend: 'إرسال',
+        addToCart: 'أضف للسلة 🛒',
+        usedTag: 'مستعمل',
+        newLabel: 'جديد ✨',
+        usedLabel: 'مستعمل ♻️',
+        inStock: '✅ متوفر الآن وجاهز للتوصيل',
+        merchantLabel: '🏪 التاجر:',
+        placeLabel: '📍 المكان:',
+        deliveryLabel2: '🚚 التوصيل:',
+        qtyLabel: 'الكمية:',
+        chatMerchant: 'كلم التاجر 💬',
+        callDirect: '📞 اتصال مباشر',
+        productsCount: 'منتج متاح',
+      },
+      en: {
+        langBtn: 'عربي',
+        brand: 'Wasally',
+        subBrand: 'وصّلّي',
+        deliverTo: 'Deliver to',
+        searchPh: 'Search mobiles, clothes, food...',
+        aiBtn: 'Ask Wasally',
+        sellBtn: '+ Sell Product',
+        adminBtn: 'Admin 👑',
+        cartBtn: 'Cart',
+        subHome: '🏠 Home',
+        subAllCats: '🛍️ All Categories',
+        subMobiles: '📱 Mobiles',
+        subClothes: '👕 Clothes',
+        subFood: '🍔 Food',
+        subFurniture: '🛋️ Furniture',
+        subUsed: '♻️ Used',
+        subChats: '💬 Chats',
+        subSell: '🏪 Open Store',
+        subSupport: '💬 Support',
+        heroBadge: 'Local & Global Marketplace 🇪🇬🇸🇦🇺🇸',
+        heroTitle: 'Order from your neighbor .. arrives in an hour 🚀',
+        heroSubtitle: 'Real merchants from your very own city and governorate.',
+        heroBrowse: 'Browse Categories',
+        heroFree: '+ First Product Free 🎁',
+        condLabel: 'Condition:',
+        condAll: 'All',
+        condNew: 'New ✨',
+        condUsed: 'Used ♻️',
+        quickMobiles: 'Mobiles',
+        quickMobilesSub: 'New & Used',
+        quickUsed: 'Used Market',
+        quickUsedSub: 'Buy & sell easily',
+        quickStore: 'Open Store',
+        quickStoreSub: 'First item free!',
+        quickAds: 'Advertise',
+        viewAll: 'View All →',
+        emptyHomeTitle: 'No products listed yet',
+        emptyHomeNew: 'No new products listed yet',
+        emptyHomeUsed: 'No used products listed yet',
+        emptyHomeDesc: 'Be the first merchant in your city — <b>First product is 100% FREE (0) 🎁</b>',
+        emptyHomeAdd: 'Add First Product Free 🚀',
+        catHeading: 'Filter & Search Products 🔎',
+        resetFilters: 'Reset Filters',
+        catEmptyTitle: 'No matching products found',
+        catEmptyDesc: 'Try changing the category or city, or list your item for free.',
+        backToProducts: 'Back to Products',
+        cartHeading: 'Cart & Checkout 🛒',
+        cartEmptyTitle: 'Your cart is empty',
+        cartEmptyDesc: 'Browse local merchants in your city and add what you need.',
+        shopNow: 'Shop Now',
+        orderSummary: 'Order Summary',
+        subtotal: 'Subtotal:',
+        delivery: 'Delivery:',
+        total: 'Total:',
+        lblOrderName: 'Recipient Name *',
+        phOrderName: 'Full Name',
+        lblOrderPhone: 'Mobile Number *',
+        lblOrderAddress: 'Detailed Address *',
+        phOrderAddress: 'City, district, street, building',
+        lblPayMethod: 'Payment Method *',
+        payCash: 'Cash on Delivery (COD)',
+        payWallet: 'E-Wallet / Orange Cash',
+        confirmOrder: 'Confirm Order Now ✅',
+        sellHeading: 'Add Your Product on Wasally 🏪',
+        sellSubtitle: 'Your product appears immediately to buyers with its photo.',
+        freeBadge: '+ First Product Free 🎁 (0)',
+        freeBanner: 'Your first product is completely FREE! List your first item for 0 with no fees.',
+        lblPName: 'Product Name *',
+        phPName: 'e.g. Samsung Galaxy A15',
+        lblPCat: 'Category *',
+        lblPCond: 'Condition *',
+        mediaTitle: '📸 Product Photos & Video (Shown clearly next to title)',
+        lblPImgs: 'Choose Product Photos (Multiple allowed)',
+        lblPVidFile: 'Product Video (File - Optional)',
+        lblPVidUrl: 'Or Direct Video URL (Optional)',
+        lblPPrice: 'Price *',
+        lblPOldPrice: 'Old Price (Optional)',
+        lblPDelivery: 'Delivery Fee *',
+        lblPGov: 'Governorate / Region *',
+        lblPCity: 'City *',
+        lblPMerchant: 'Store / Merchant Name *',
+        phPMerchant: 'e.g. 10th Store',
+        lblPPhone: 'Merchant Phone / WhatsApp *',
+        lblPDesc: 'Product Description *',
+        phPDesc: 'Describe item condition, specs, and details for buyers...',
+        submitFree: 'Publish First Product Free 🎁',
+        submitPaid: 'Submit Receipt & Publish 🚀',
+        plansHeading: 'Merchant Plans & Ads 💎',
+        plan1Title: 'Basic Store',
+        plan1List: '<li>✅ Up to 20 products</li><li>✅ Direct chat with buyers</li><li>✅ Merchant delivery</li>',
+        plan2Tag: '⭐ Most Popular',
+        plan2Title: 'Pro Store',
+        plan2List: '<li>✅ Unlimited products</li><li>✅ Search priority</li><li>✅ Free banner ad</li>',
+        plan3Title: 'Featured Ad',
+        subNow: 'Subscribe Now',
+        bookAd: 'Book Ad',
+        accountHeading: 'My Account & Admin 👑',
+        accountSub: 'Manage products, orders, complaints, and payment receipts',
+        logout: 'Logout',
+        adminNotice: 'Access restricted to authorized admin email: <b dir="ltr">*********@gmail.com</b>',
+        emailPh: 'Email Address',
+        passPh: 'Password',
+        adminLoginBtn: 'Login to Admin 👑',
+        adminAiNotice: '👑 Admin mode active — Ask Wasally AI is unlimited (∞)',
+        openAi: 'Open AI',
+        statProd: 'Products',
+        statOrd: 'Orders',
+        statRec: 'Receipts',
+        statCmp: 'Complaints',
+        admSecProd: '📦 Listed Products',
+        admSecOrd: '🧾 Incoming Orders',
+        admSecRec: '💳 Payment Receipts (01284844575)',
+        admSecCmp: '📩 Support Complaints & Messages',
+        supportTitle: 'Customer Support & Complaints 💬',
+        supportDesc: 'Write your complaint or inquiry and it will reach admin immediately.',
+        compNamePh: 'Full Name',
+        compPhonePh: 'Mobile Number',
+        compSubjectPh: 'Issue Subject',
+        compMsgPh: 'Describe the issue in detail...',
+        compSubmit: 'Send Complaint to Admin ✅',
+        payTitle: 'Confirm E-Wallet Payment 💳',
+        payPurposeLabel: 'Payment Purpose:',
+        paySenderPh: 'Your name or store name',
+        paySubmit: 'Submit Receipt ✅',
+        callBtn: 'Call',
+        chatImg: 'Photo',
+        chatVid: 'Video',
+        chatSaved: 'Auto-saved',
+        chatPh: 'Type your message...',
+        chatSend: 'Send',
+        chatsHeading: 'Chats 💬',
+        chatsSub: 'Saved merchant & buyer conversations',
+        homeBtn: 'Home',
+        mobHome: 'Home',
+        mobCats: 'Categories',
+        mobCart: 'Cart',
+        mobAcc: 'Account',
+        aiTitle: 'Ask Wasally',
+        aiRem: 'Remaining today',
+        aiAdminRem: 'Admin mode: Unlimited 👑',
+        aiWelcome: 'Welcome to <span class="text-brandDark">Wasally</span>, I am your smart assistant ready to help',
+        aiPh: 'Type your message here...',
+        aiSend: 'Send',
+        addToCart: 'Add to Cart 🛒',
+        usedTag: 'Used',
+        newLabel: 'New ✨',
+        usedLabel: 'Used ♻️',
+        inStock: '✅ In stock & ready for delivery',
+        merchantLabel: '🏪 Merchant:',
+        placeLabel: '📍 Location:',
+        deliveryLabel2: '🚚 Delivery:',
+        qtyLabel: 'Qty:',
+        chatMerchant: 'Chat Merchant 💬',
+        callDirect: '📞 Direct Call',
+        productsCount: 'products available',
+      },
+    };
+
+    const DEFAULT_IMG = 'https://placehold.co/600x450/eaeded/131921?text=Wasally';
+    const AI_DAILY_LIMIT = 5;
+    const AI_RESET_MS = 24 * 60 * 60 * 1000;
+    const ONE_MONTH_MS = 30 * 24 * 60 * 60 * 1000;
+    const TWO_DAYS_MS = 2 * 24 * 60 * 60 * 1000;
+
+    const KEYS = {
+      products: 'wasally_products_v4',
+      cart: 'wasally_cart_v4',
+      orders: 'wasally_orders_v4',
+      receipts: 'wasally_receipts_v4',
+      complaints: 'wasally_complaints_v4',
+      merchantPostedCount: 'wasally_merchant_posted_count_v4',
+      conversations: 'wasally_conversations_v4',
+      aiQuota: 'wasally_ai_quota_v4',
+      lang: 'wasally_lang_v1',
+      country: 'wasally_country_v1',
+      planStatus: 'wasally_plan_status_v1',
+    };
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+    function saveJSON(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {
+        console.warn('Storage error', e);
+      }
+    }
+
+    // Resilient Firebase Firestore initialization (guarded against placeholder configs)
+    const firebaseConfig = {
+      apiKey: 'YOUR_FIREBASE_API_KEY',
+      authDomain: 'YOUR_PROJECT.firebaseapp.com',
+      projectId: 'YOUR_PROJECT_ID',
+      storageBucket: 'YOUR_PROJECT.appspot.com',
+      messagingSenderId: '000000000000',
+      appId: '1:000000000000:web:000000000000',
+    };
+    const isFirebaseConfigured = Boolean(
+      firebaseConfig.apiKey &&
+      !firebaseConfig.apiKey.startsWith('YOUR_') &&
+      firebaseConfig.projectId &&
+      !firebaseConfig.projectId.startsWith('YOUR_')
+    );
+
+    let db = null;
+    if (isFirebaseConfigured) {
+      try {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+      } catch (err) {
+        console.warn('Firebase init fallback to localStorage:', err);
+        db = null;
+      }
+    }
+
+    let currentLang = loadJSON(KEYS.lang, 'ar') === 'en' ? 'en' : 'ar';
+    let currentCountry = COUNTRY_CONFIG[loadJSON(KEYS.country, 'EG')] ? loadJSON(KEYS.country, 'EG') : 'EG';
+    let products = loadJSON(KEYS.products, []);
+    let cart = loadJSON(KEYS.cart, []);
+    let orders = loadJSON(KEYS.orders, []);
+    let receipts = loadJSON(KEYS.receipts, []);
+    let complaints = loadJSON(KEYS.complaints, []);
+    let conversations = loadJSON(KEYS.conversations, {});
+    let merchantPostedCount = Number(loadJSON(KEYS.merchantPostedCount, 0)) || 0;
+    let homeConditionFilter = 'الكل';
+    let lastListView = 'home';
+    let isAdminLoggedIn = false;
+    let uploadedProductImgs = [];
+    let uploadedProductVideo = '';
+    let uploadedPlanReceiptImg = '';
+    let uploadedReceiptImg = '';
+    let currentPayPurpose = '';
+    let currentPayPlanKey = '';
+    let activeChatKey = '';
+    let toastTimer = null;
+
+    let planState = loadJSON(KEYS.planStatus, {
+      status: 'none',
+      planName: '',
+      activatedAt: 0,
+      expiresAt: 0,
+      rejectDate: '',
+      rejectCountToday: 0,
+      bannedUntil: 0,
+    });
+
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+    }
+    function savePlanState() {
+      saveJSON(KEYS.planStatus, planState);
+    }
+
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ar[key] || key;
+    }
+    function cfg() {
+      return COUNTRY_CONFIG[currentCountry] || COUNTRY_CONFIG.EG;
+    }
+    function currencyLabel(short = false) {
+      const c = cfg();
+      if (currentLang === 'en') return c.currencyEn;
+      return short ? c.currencyShortAr : c.currencyAr;
+    }
+    function dispCat(cat) {
+      return currentLang === 'en' ? (CAT_EN[cat] || cat) : cat;
+    }
+    function dispRegion(region) {
+      if (region === 'الكل') return currentLang === 'en' ? cfg().allRegionsEn : cfg().allRegionsAr;
+      if (currentLang === 'en') return cfg().regionEn[region] || region;
+      return region;
+    }
+
+    async function syncDocToCloud(colName, id, data) {
+      if (!db) return;
+      try {
+        await setDoc(doc(db, colName, id), data, { merge: true });
+      } catch (e) {
+        console.warn(`Firestore setDoc (${colName}) failed:`, e);
+      }
+    }
+
+    async function deleteDocFromCloud(colName, id) {
+      if (!db) return;
+      try {
+        await deleteDoc(doc(db, colName, id));
+      } catch (e) {
+        console.warn(`Firestore deleteDoc (${colName}) failed:`, e);
+      }
+    }
+
+    function startRealtimeListeners() {
+      if (!db) return;
+
+      onSnapshot(collection(db, 'products'), snap => {
+        const remote = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        if (remote.length > 0 || products.length === 0) {
+          products = remote;
+          saveJSON(KEYS.products, products);
+          renderHomeView();
+          renderCategoriesView();
+          if (isAdminLoggedIn) renderAdminDashboard();
+        }
+      }, err => console.warn('products onSnapshot:', err));
+
+      onSnapshot(collection(db, 'orders'), snap => {
+        orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        saveJSON(KEYS.orders, orders);
+        if (isAdminLoggedIn) renderAdminDashboard();
+      }, err => console.warn('orders onSnapshot:', err));
+
+      onSnapshot(collection(db, 'receipts'), snap => {
+        receipts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        saveJSON(KEYS.receipts, receipts);
+        if (isAdminLoggedIn) renderAdminDashboard();
+      }, err => console.warn('receipts onSnapshot:', err));
+
+      onSnapshot(collection(db, 'complaints'), snap => {
+        complaints = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        saveJSON(KEYS.complaints, complaints);
+        if (isAdminLoggedIn) renderAdminDashboard();
+      }, err => console.warn('complaints onSnapshot:', err));
+
+      onSnapshot(collection(db, 'conversations'), snap => {
+        const map = {};
+        snap.docs.forEach(d => { map[d.id] = { key: d.id, ...d.data() }; });
+        if (Object.keys(map).length > 0) {
+          conversations = { ...conversations, ...map };
+          saveJSON(KEYS.conversations, conversations);
+          if (document.getElementById('view-chats').classList.contains('active')) renderChatsListView();
+          if (activeChatKey && conversations[activeChatKey]) renderActiveChatMessages();
+        }
+      }, err => console.warn('conversations onSnapshot:', err));
+    }
+
+    function switchCountry(code) {
+      if (!COUNTRY_CONFIG[code]) return;
+      currentCountry = code;
+      saveJSON(KEYS.country, code);
+      document.getElementById('countrySwitcher').value = code;
+      document.getElementById('pDelivery').value = cfg().defaultDelivery;
+      applyLanguageUI();
+      renderHomeView();
+      renderCategoriesView();
+      if (document.getElementById('view-cart').classList.contains('active')) renderCartView();
+      showToast(currentLang === 'en' ? `Switched to ${code}` : `تم تغيير الدولة إلى ${code}`, '🌍');
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'ar' ? 'en' : 'ar';
+      saveJSON(KEYS.lang, currentLang);
+      applyLanguageUI();
+      renderHomeView();
+      renderCategoriesView();
+      if (document.getElementById('view-cart').classList.contains('active')) renderCartView();
+      if (document.getElementById('view-chats').classList.contains('active')) renderChatsListView();
+      if (document.getElementById('view-account').classList.contains('active') && isAdminLoggedIn) renderAdminDashboard();
+      showToast(currentLang === 'en' ? 'Switched to English' : 'تم التبديل إلى العربية', '🌐');
+    }
+
+    function applyLanguageUI() {
+      const isEn = currentLang === 'en';
+      const c = cfg();
+      document.documentElement.lang = isEn ? 'en' : 'ar';
+      document.documentElement.dir = isEn ? 'ltr' : 'rtl';
+      document.getElementById('countrySwitcher').value = currentCountry;
+
+      document.getElementById('langToggleBtn').textContent = t('langBtn');
+      document.getElementById('pinnedLangEdgeBtn').textContent = t('langBtn');
+      document.getElementById('brandLogoText').textContent = t('brand');
+      document.getElementById('brandSubLogo').textContent = t('subBrand');
+      document.getElementById('headerDeliverToLabel').textContent = t('deliverTo');
+      document.getElementById('globalSearchInput').placeholder = t('searchPh');
+      document.getElementById('desktopAiBtnText').textContent = t('aiBtn');
+      document.getElementById('desktopSellBtnText').textContent = t('sellBtn');
+      document.getElementById('desktopAdminBtnText').textContent = t('adminBtn');
+      document.getElementById('desktopCartBtnText').textContent = t('cartBtn');
+
+      document.getElementById('subnavHome').textContent = t('subHome');
+      document.getElementById('subnavAllCats').textContent = t('subAllCats');
+      document.getElementById('subnavMobiles').textContent = t('subMobiles');
+      document.getElementById('subnavClothes').textContent = t('subClothes');
+      document.getElementById('subnavFood').textContent = t('subFood');
+      document.getElementById('subnavFurniture').textContent = t('subFurniture');
+      document.getElementById('subnavUsed').textContent = t('subUsed');
+      document.getElementById('subnavChats').textContent = t('subChats');
+      document.getElementById('subnavSell').textContent = t('subSell');
+      document.getElementById('subnavSupport').textContent = t('subSupport');
+      document.getElementById('subnavAdmin').textContent = t('adminBtn');
+
+      document.getElementById('heroBadge').textContent = t('heroBadge');
+      document.getElementById('heroTitle').textContent = t('heroTitle');
+      document.getElementById('heroSubtitle').textContent = t('heroSubtitle');
+      document.getElementById('heroBrowseBtn').textContent = t('heroBrowse');
+      document.getElementById('heroFreeProductBtn').textContent = t('heroFree');
+
+      document.getElementById('homeCondLabel').textContent = t('condLabel');
+      document.getElementById('condBtnAll').textContent = t('condAll');
+      document.getElementById('condBtnNew').textContent = t('condNew');
+      document.getElementById('condBtnUsed').textContent = t('condUsed');
+
+      document.getElementById('quickMobilesTitle').textContent = t('quickMobiles');
+      document.getElementById('quickMobilesSub').textContent = t('quickMobilesSub');
+      document.getElementById('quickUsedTitle').textContent = t('quickUsed');
+      document.getElementById('quickUsedSub').textContent = t('quickUsedSub');
+      document.getElementById('quickStoreTitle').textContent = t('quickStore');
+      document.getElementById('quickStoreSub').textContent = t('quickStoreSub');
+      document.getElementById('quickAdsTitle').textContent = t('quickAds');
+      document.getElementById('quickAdsSub').textContent = isEn
+        ? `From ${c.adFirst} ${c.currencyEn} / day`
+        : `من ${c.adFirst} ${currencyLabel(true)} / يوم`;
+
+      document.getElementById('viewAllLink').textContent = t('viewAll');
+      document.getElementById('homeEmptyDesc').innerHTML = t('emptyHomeDesc');
+      document.getElementById('homeEmptyAddBtn').textContent = t('emptyHomeAdd');
+
+      document.getElementById('resetFiltersBtn').textContent = t('resetFilters');
+      document.getElementById('catEmptyTitle').textContent = t('catEmptyTitle');
+      document.getElementById('catEmptyDesc').textContent = t('catEmptyDesc');
+      document.getElementById('catEmptyAddBtn').textContent = t('heroFree');
+      document.getElementById('backToProductsLabel').textContent = t('backToProducts');
+
+      document.getElementById('cartHeading').textContent = t('cartHeading');
+      document.getElementById('cartEmptyTitle').textContent = t('cartEmptyTitle');
+      document.getElementById('cartEmptyDesc').textContent = t('cartEmptyDesc');
+      document.getElementById('cartShopNowBtn').textContent = t('shopNow');
+      document.getElementById('orderSummaryTitle').textContent = t('orderSummary');
+      document.getElementById('subtotalLabel').textContent = t('subtotal');
+      document.getElementById('deliveryLabel').textContent = t('delivery');
+      document.getElementById('totalLabel').textContent = t('total');
+      document.getElementById('lblOrderName').textContent = t('lblOrderName');
+      document.getElementById('orderName').placeholder = t('phOrderName');
+      document.getElementById('lblOrderPhone').textContent = t('lblOrderPhone');
+      document.getElementById('lblOrderAddress').textContent = t('lblOrderAddress');
+      document.getElementById('orderAddress').placeholder = t('phOrderAddress');
+      document.getElementById('lblPayMethod').textContent = t('lblPayMethod');
+      document.getElementById('payCashLabel').textContent = t('payCash');
+      document.getElementById('payWalletLabel').textContent = t('payWallet');
+      document.getElementById('confirmOrderBtn').textContent = t('confirmOrder');
+
+      document.getElementById('sellHeading').textContent = t('sellHeading');
+      document.getElementById('sellSubtitle').textContent = t('sellSubtitle');
+      document.getElementById('freeProductBadge').textContent = t('freeBadge');
+      document.getElementById('freeBannerText').textContent = t('freeBanner');
+      document.getElementById('lblPName').textContent = t('lblPName');
+      document.getElementById('pName').placeholder = t('phPName');
+      document.getElementById('lblPCat').textContent = t('lblPCat');
+      document.getElementById('lblPCond').textContent = t('lblPCond');
+      document.getElementById('mediaBoxTitle').textContent = t('mediaTitle');
+      document.getElementById('lblPImgs').textContent = t('lblPImgs');
+      document.getElementById('lblPVidFile').textContent = t('lblPVidFile');
+      document.getElementById('lblPVidUrl').textContent = t('lblPVidUrl');
+      document.getElementById('lblPPrice').textContent = t('lblPPrice');
+      document.getElementById('lblPOldPrice').textContent = t('lblPOldPrice');
+      document.getElementById('lblPDelivery').textContent = t('lblPDelivery');
+      document.getElementById('lblPGov').textContent = t('lblPGov');
+      document.getElementById('lblPCity').textContent = t('lblPCity');
+      document.getElementById('lblPMerchant').textContent = t('lblPMerchant');
+      document.getElementById('pMerchant').placeholder = t('phPMerchant');
+      document.getElementById('lblPPhone').textContent = t('lblPPhone');
+      document.getElementById('lblPDesc').textContent = t('lblPDesc');
+      document.getElementById('pDesc').placeholder = t('phPDesc');
+
+      document.getElementById('planOptBasic').textContent = isEn
+        ? `Basic (${c.basicPlan} ${c.currencyEn} / mo)`
+        : `عادي (${c.basicPlan} ${currencyLabel(true)} / شهر)`;
+      document.getElementById('planOptPro').textContent = isEn
+        ? `Pro (${c.proPlan} ${c.currencyEn} / mo)`
+        : `مميز (${c.proPlan} ${currencyLabel(true)} / شهر)`;
+
+      document.getElementById('plansHeading').textContent = t('plansHeading');
+      document.getElementById('plan1Title').textContent = t('plan1Title');
+      document.getElementById('plan1Price').textContent = isEn ? `${c.basicPlan} ${c.currencyEn} / mo` : `${c.basicPlan} ${currencyLabel(true)} / شهر`;
+      document.getElementById('plan1List').innerHTML = t('plan1List');
+      document.getElementById('plan2Tag').textContent = t('plan2Tag');
+      document.getElementById('plan2Title').textContent = t('plan2Title');
+      document.getElementById('plan2Price').textContent = isEn ? `${c.proPlan} ${c.currencyEn} / mo` : `${c.proPlan} ${currencyLabel(true)} / شهر`;
+      document.getElementById('plan2List').innerHTML = t('plan2List');
+      document.getElementById('plan3Title').textContent = t('plan3Title');
+      document.getElementById('plan3Price').textContent = isEn ? `${c.adDaily} ${c.currencyEn} / day` : `${c.adDaily} ${currencyLabel(true)} / يوم`;
+      document.getElementById('plan3List').innerHTML = isEn
+        ? `<li>📢 Top banner: ${c.adDaily} ${c.currencyEn}/day</li><li>🎁 First ad: ${c.adFirst} ${c.currencyEn} only</li><li>🚀 Fast reach in your city</li>`
+        : `<li>📢 بانر في أول الصفحة: ${c.adDaily}${currencyLabel(true)}/يوم</li><li>🎁 أول مرة إعلان: ${c.adFirst}${currencyLabel(true)} فقط</li><li>🚀 وصول أسرع لمدينتك</li>`;
+      document.querySelectorAll('.plan-sub-btn').forEach(b => (b.textContent = t('subNow')));
+      document.getElementById('plan3Btn').textContent = t('bookAd');
+
+      document.getElementById('accountHeading').textContent = t('accountHeading');
+      document.getElementById('accountSub').textContent = t('accountSub');
+      document.getElementById('adminLogoutBtn').textContent = t('logout');
+      document.getElementById('adminNoticeBox').innerHTML = t('adminNotice');
+      document.getElementById('modalAdminNotice').innerHTML = t('adminNotice');
+      document.getElementById('adminEmail').placeholder = t('emailPh');
+      document.getElementById('modalAdminEmail').placeholder = t('emailPh');
+      document.getElementById('adminPassword').placeholder = t('passPh');
+      document.getElementById('modalAdminPassword').placeholder = t('passPh');
+      document.getElementById('adminLoginBtn').textContent = t('adminLoginBtn');
+      document.getElementById('modalAdminBtn').textContent = t('adminLoginBtn');
+      document.getElementById('modalAdminTitle').textContent = t('adminBtn');
+      document.getElementById('adminAiUnlimitedNotice').textContent = t('adminAiNotice');
+      document.getElementById('adminOpenAiBtn').textContent = t('openAi');
+      document.getElementById('statProdLabel').textContent = t('statProd');
+      document.getElementById('statOrdLabel').textContent = t('statOrd');
+      document.getElementById('statRecLabel').textContent = t('statRec');
+      document.getElementById('statCmpLabel').textContent = t('statCmp');
+      document.getElementById('admSecProd').textContent = t('admSecProd');
+      document.getElementById('admSecOrd').textContent = t('admSecOrd');
+      document.getElementById('admSecRec').textContent = t('admSecRec');
+      document.getElementById('admSecCmp').textContent = t('admSecCmp');
+
+      document.getElementById('supportModalTitle').textContent = t('supportTitle');
+      document.getElementById('supportModalDesc').textContent = t('supportDesc');
+      document.getElementById('compName').placeholder = t('compNamePh');
+      document.getElementById('compPhone').placeholder = t('compPhonePh');
+      document.getElementById('compSubject').placeholder = t('compSubjectPh');
+      document.getElementById('compMessage').placeholder = t('compMsgPh');
+      document.getElementById('supportSubmitBtn').textContent = t('compSubmit');
+
+      document.getElementById('payModalTitle').textContent = t('payTitle');
+      document.getElementById('payPurposeLabel').textContent = t('payPurposeLabel');
+      document.getElementById('receiptSender').placeholder = t('paySenderPh');
+      document.getElementById('paySubmitBtn').textContent = t('paySubmit');
+
+      document.getElementById('callBtnLabel').textContent = t('callBtn');
+      document.getElementById('chatImgLabel').textContent = t('chatImg');
+      document.getElementById('chatVidLabel').textContent = t('chatVid');
+      document.getElementById('chatAutoSavedLabel').textContent = t('chatSaved');
+      document.getElementById('chatInput').placeholder = t('chatPh');
+      document.getElementById('chatSendBtn').textContent = t('chatSend');
+
+      document.getElementById('chatsHeading').textContent = t('chatsHeading');
+      document.getElementById('chatsSub').textContent = t('chatsSub');
+      document.getElementById('chatsHomeBtn').textContent = t('homeBtn');
+
+      document.getElementById('mobNavHome').textContent = t('mobHome');
+      document.getElementById('mobNavCats').textContent = t('mobCats');
+      document.getElementById('mobNavCart').textContent = t('mobCart');
+      document.getElementById('mobNavAccount').textContent = t('mobAcc');
+
+      document.getElementById('aiModalTitle').textContent = t('aiTitle');
+      document.getElementById('aiWelcomeText').innerHTML = t('aiWelcome');
+      document.getElementById('aiInput').placeholder = t('aiPh');
+      document.getElementById('aiSendBtn').textContent = t('aiSend');
+
+      initDropdowns();
+      renderHomeCategoryChips();
+      onSellerGovChange();
+      updateSellPlanUI();
+      updateAiQuotaUI();
+    }
+
+    function initDropdowns() {
+      const regionKeys = Object.keys(cfg().regions);
+      const prevFilterCat = document.getElementById('filterCategory').value || 'الكل';
+      const prevFilterCond = document.getElementById('filterCondition').value || 'الكل';
+      const prevFilterGov = regionKeys.includes(document.getElementById('filterGov').value)
+        ? document.getElementById('filterGov').value
+        : 'الكل';
+      const prevPCat = document.getElementById('pCategory').value || 'موبايلات';
+      const prevPCond = document.getElementById('pCondition').value || 'جديد';
+      const prevPGov = regionKeys.includes(document.getElementById('pGov').value)
+        ? document.getElementById('pGov').value
+        : regionKeys[0];
+
+      document.getElementById('filterCategory').innerHTML = CATEGORIES.map(c =>
+        `<option value="${c}">${c === 'الكل' ? (currentLang === 'en' ? 'All Categories' : 'كل الأقسام') : dispCat(c)}</option>`
+      ).join('');
+      document.getElementById('filterCategory').value = prevFilterCat;
+
+      document.getElementById('filterCondition').innerHTML = currentLang === 'en'
+        ? `<option value="الكل">All Conditions (New & Used)</option><option value="جديد">New Only ✨</option><option value="مستعمل">Used Only ♻️</option>`
+        : `<option value="الكل">كل الحالات (جديد ومستعمل)</option><option value="جديد">جديد فقط ✨</option><option value="مستعمل">مستعمل فقط ♻️</option>`;
+      document.getElementById('filterCondition').value = prevFilterCond;
+
+      const filterRegions = ['الكل', ...regionKeys];
+      document.getElementById('filterGov').innerHTML = filterRegions.map(g => `<option value="${g}">${dispRegion(g)}</option>`).join('');
+      document.getElementById('filterGov').value = prevFilterGov;
+
+      document.getElementById('pCategory').innerHTML = CATEGORIES.filter(c => c !== 'الكل').map(c =>
+        `<option value="${c}">${dispCat(c)}</option>`
+      ).join('');
+      document.getElementById('pCategory').value = prevPCat;
+
+      document.getElementById('pCondition').innerHTML = `
+        <option value="جديد">${t('condNew')}</option>
+        <option value="مستعمل">${t('condUsed')}</option>
+      `;
+      document.getElementById('pCondition').value = prevPCond;
+
+      document.getElementById('pGov').innerHTML = regionKeys.map(g =>
+        `<option value="${g}">${dispRegion(g)}</option>`
+      ).join('');
+      document.getElementById('pGov').value = prevPGov;
+
+      const govVal = document.getElementById('filterGov').value;
+      document.getElementById('headerLocationLabel').textContent = dispRegion(govVal);
+    }
+
+    function escapeAttr(str) {
+      return String(str || '').replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+    }
+
+    function showToast(text, icon = '✅') {
+      document.getElementById('toastText').textContent = text;
+      document.getElementById('toastIcon').textContent = icon;
+      const el = document.getElementById('toast');
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function closeModals() {
+      ['modalBackdrop', 'aiAssistantModal', 'adminModal', 'supportModal', 'paymentModal', 'chatModal'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+    }
+
+    function switchView(viewName) {
+      closeModals();
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      const target = document.getElementById('view-' + viewName);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === viewName;
+        btn.classList.toggle('text-navy', active);
+        btn.classList.toggle('text-gray-500', !active);
+      });
+
+      if (viewName === 'home') { lastListView = 'home'; renderHomeView(); }
+      if (viewName === 'categories') { lastListView = 'categories'; renderCategoriesView(); }
+      if (viewName === 'chats') renderChatsListView();
+      if (viewName === 'sell') updateSellPlanUI();
+      if (viewName === 'cart') renderCartView();
+      if (viewName === 'account' && isAdminLoggedIn) renderAdminDashboard();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goBackFromProduct() {
+      switchView(lastListView || 'home');
+    }
+
+    function renderHomeCategoryChips() {
+      document.getElementById('homeCategoryChips').innerHTML = CATEGORIES.map(cat => `
+        <button type="button" onclick="openCategoryFilter('${cat}')" class="bg-white hover:border-brand border border-gray-200 px-4 py-2 rounded-full text-xs sm:text-sm font-extrabold text-navy whitespace-nowrap shadow-sm transition shrink-0">
+          ${cat === 'مستعمل' ? `${dispCat(cat)} ♻️` : dispCat(cat)}
+        </button>
+      `).join('');
+    }
+
+    function openCategoryFilter(cat) {
+      document.getElementById('filterCategory').value = cat;
+      document.getElementById('filterCondition').value = cat === 'مستعمل' ? 'مستعمل' : 'الكل';
+      switchView('categories');
+    }
+
+    function handleGlobalSearch() {
+      if (document.getElementById('view-categories').classList.contains('active')) {
+        renderCategoriesView();
+      }
+    }
+
+    function setHomeConditionFilter(cond) {
+      homeConditionFilter = cond;
+      document.querySelectorAll('.home-cond-btn').forEach(btn => {
+        const active = btn.dataset.cond === cond;
+        btn.classList.toggle('bg-navy', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('bg-gray-100', !active);
+        btn.classList.toggle('text-gray-700', !active);
+      });
+      renderHomeView();
+    }
+
+    function renderHomeView() {
+      const grid = document.getElementById('homeProductsGrid');
+      const empty = document.getElementById('homeEmptyState');
+      const title = document.getElementById('homeProductsTitle');
+      const emptyTitle = document.getElementById('homeEmptyTitle');
+      const emptyIcon = document.getElementById('homeEmptyIcon');
+
+      title.textContent = homeConditionFilter === 'الكل'
+        ? t('latestProducts')
+        : homeConditionFilter === 'جديد' ? t('newProductsTitle') : t('usedMarketTitle');
+
+      const approvedProducts = products.filter(p => !p.status || p.status === 'approved');
+      const filtered = homeConditionFilter === 'الكل'
+        ? approvedProducts
+        : approvedProducts.filter(p => (p.condition || 'جديد') === homeConditionFilter || (homeConditionFilter === 'مستعمل' && p.category === 'مستعمل'));
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        emptyIcon.textContent = homeConditionFilter === 'مستعمل' ? '♻️' : homeConditionFilter === 'جديد' ? '✨' : '🏪';
+        emptyTitle.textContent = homeConditionFilter === 'مستعمل'
+          ? t('emptyHomeUsed')
+          : homeConditionFilter === 'جديد' ? t('emptyHomeNew') : t('emptyHomeTitle');
+        return;
+      }
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.slice(0, 12).map(p => productCardHTML(p)).join('');
+    }
+
+    function onFilterGovChange() {
+      const gov = document.getElementById('filterGov').value;
+      const citySel = document.getElementById('filterCity');
+      citySel.innerHTML = `<option value="الكل">${currentLang === 'en' ? 'All Cities' : 'كل المدن'}</option>`;
+      const cities = cfg().regions[gov];
+      if (gov !== 'الكل' && Array.isArray(cities)) {
+        cities.forEach(city => { citySel.innerHTML += `<option value="${city}">${city}</option>`; });
+      }
+      document.getElementById('headerLocationLabel').textContent = dispRegion(gov);
+      renderCategoriesView();
+    }
+
+    function resetFilters() {
+      document.getElementById('globalSearchInput').value = '';
+      document.getElementById('filterCategory').value = 'الكل';
+      document.getElementById('filterCondition').value = 'الكل';
+      document.getElementById('filterGov').value = 'الكل';
+      onFilterGovChange();
+    }
+
+    function renderCategoriesView() {
+      const q = document.getElementById('globalSearchInput').value.trim().toLowerCase();
+      const cat = document.getElementById('filterCategory').value;
+      const cond = document.getElementById('filterCondition').value;
+      const gov = document.getElementById('filterGov').value;
+      const city = document.getElementById('filterCity').value;
+
+      document.getElementById('categoriesHeading').textContent = cat !== 'الكل'
+        ? (currentLang === 'en' ? `${dispCat(cat)} Category` : `قسم ${cat} ${cat === 'مستعمل' ? '♻️' : '🛍️'}`)
+        : cond === 'مستعمل' ? t('usedMarketTitle') : cond === 'جديد' ? t('newProductsTitle') : t('catHeading');
+
+      const filtered = products.filter(p => {
+        if (p.status && p.status !== 'approved') return false;
+        if (cat !== 'الكل' && p.category !== cat) return false;
+        if (cond !== 'الكل' && (p.condition || 'جديد') !== cond && !(cond === 'مستعمل' && p.category === 'مستعمل')) return false;
+        if (gov !== 'الكل' && p.gov !== gov) return false;
+        if (city !== 'الكل' && p.city !== city) return false;
+        if (q && !(
+          p.name.toLowerCase().includes(q) ||
+          (p.desc || '').toLowerCase().includes(q) ||
+          (p.merchant || '').toLowerCase().includes(q) ||
+          (p.city || '').toLowerCase().includes(q)
+        )) return false;
+        return true;
+      });
+
+      document.getElementById('filterCountLabel').textContent = `${filtered.length} ${t('productsCount')}`;
+      const grid = document.getElementById('categoriesProductsGrid');
+      const empty = document.getElementById('categoriesEmptyState');
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map(p => productCardHTML(p)).join('');
+    }
+
+    function productCardHTML(p) {
+      const isUsed = p.condition === 'مستعمل' || p.category === 'مستعمل';
+      const hasVideo = Boolean(p.video || p.videoUrl);
+      const cur = currencyLabel(true);
+      return `
+        <article onclick="openProductDetail('${p.id}')" class="bg-white rounded-2xl p-2.5 shadow-sm hover:shadow-md transition border border-gray-100 cursor-pointer flex items-stretch gap-3">
+          <div class="relative w-28 sm:w-32 h-28 sm:h-32 rounded-xl bg-gray-100 overflow-hidden shrink-0 border border-gray-200">
+            <img src="${p.img || DEFAULT_IMG}" alt="${escapeAttr(p.name)}" onerror="this.src='${DEFAULT_IMG}'" class="w-full h-full object-cover" />
+            ${isUsed ? `<span class="absolute top-1.5 right-1.5 bg-emerald-600 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full">${t('usedTag')}</span>` : ''}
+            ${hasVideo ? `<span class="absolute bottom-1.5 left-1.5 bg-navy/85 text-white text-[9px] font-black px-1.5 py-0.5 rounded-full">🎥</span>` : ''}
+          </div>
+          <div class="flex-1 min-w-0 flex flex-col">
+            <h3 class="font-black text-sm text-navy line-clamp-2 leading-snug">${p.name}</h3>
+            <p class="text-[11px] text-gray-500 font-bold mt-0.5 truncate">📍 ${p.city} • ${p.merchant}</p>
+            <div class="mt-1 flex items-baseline gap-1.5">
+              <span class="text-priceRed font-black text-base">${Number(p.price).toLocaleString()} ${cur}</span>
+              ${p.oldPrice ? `<span class="text-gray-400 line-through text-xs font-bold">${Number(p.oldPrice).toLocaleString()} ${cur}</span>` : ''}
+            </div>
+            <div class="mt-auto pt-2 flex gap-1.5">
+              <button type="button" onclick="event.stopPropagation(); addToCart('${p.id}', 1)" class="flex-1 bg-buyYellow hover:bg-amber-400 text-navy font-black text-xs py-1.5 rounded-xl transition">${t('addToCart')}</button>
+              <button type="button" onclick="event.stopPropagation(); openChatModal('${escapeAttr(p.merchant)}', '${escapeAttr(p.name)}', '${escapeAttr(p.phone)}', '${p.id}')" class="bg-navy text-white font-black text-xs px-2.5 py-1.5 rounded-xl transition" title="Chat">💬</button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function openProductDetail(id) {
+      const p = products.find(item => item.id === id);
+      if (!p) return;
+      const isUsed = p.condition === 'مستعمل' || p.category === 'مستعمل';
+      const gallery = (Array.isArray(p.imgs) && p.imgs.length > 0) ? p.imgs : [p.img || DEFAULT_IMG];
+      const videoSrc = p.video || p.videoUrl || '';
+      const cur = currencyLabel(true);
+      document.getElementById('productDetailContainer').innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2">
+          <div class="bg-gray-100 flex flex-col">
+            <div class="h-72 sm:h-96 bg-gray-200 overflow-hidden">
+              <img id="detailMainImg" src="${gallery[0]}" alt="${escapeAttr(p.name)}" onerror="this.src='${DEFAULT_IMG}'" class="w-full h-full object-cover" />
+            </div>
+            ${gallery.length > 1 ? `
+              <div class="flex gap-2 p-2.5 overflow-x-auto no-scrollbar bg-white border-t border-gray-200">
+                ${gallery.map((src, i) => `
+                  <button type="button" onclick="document.getElementById('detailMainImg').src='${src}'" class="w-16 h-16 rounded-xl overflow-hidden border-2 ${i === 0 ? 'border-brand' : 'border-gray-200'} shrink-0 focus:outline-none">
+                    <img src="${src}" onerror="this.src='${DEFAULT_IMG}'" class="w-full h-full object-cover" />
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
+            ${videoSrc ? `
+              <div class="p-3 bg-navy text-white border-t border-white/10">
+                <div class="text-xs font-black text-brand mb-1.5">🎥 ${currentLang === 'en' ? 'Product Video' : 'فيديو المنتج'}</div>
+                <video src="${videoSrc}" controls playsinline class="w-full max-h-64 rounded-xl bg-black"></video>
+              </div>
+            ` : ''}
+          </div>
+          <div class="p-5 sm:p-7 flex flex-col space-y-4">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-block bg-amber-50 text-brandDark text-xs font-black px-3 py-1 rounded-full">${dispCat(p.category)}</span>
+                <span class="inline-block ${isUsed ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-50 text-blue-700'} text-xs font-black px-3 py-1 rounded-full">${isUsed ? t('usedLabel') : t('newLabel')}</span>
+              </div>
+              <h1 class="text-2xl font-black text-navy mt-2">${p.name}</h1>
+              <p class="text-xs font-bold text-emerald-700 mt-1">${t('inStock')}</p>
+            </div>
+            <div class="flex items-baseline gap-3 border-y py-3">
+              <span class="text-3xl font-black text-priceRed">${Number(p.price).toLocaleString()} ${cur}</span>
+              ${p.oldPrice ? `<span class="text-gray-400 line-through text-base font-bold">${Number(p.oldPrice).toLocaleString()} ${cur}</span>` : ''}
+            </div>
+            <div class="text-sm text-gray-700 font-semibold leading-relaxed">${p.desc || ''}</div>
+            <div class="bg-gray-50 rounded-2xl p-3.5 text-xs font-bold text-gray-700 space-y-1.5 border border-gray-200">
+              <div>${t('merchantLabel')} <b class="text-navy">${p.merchant}</b></div>
+              <div>${t('placeLabel')} <b class="text-navy">${p.city} - ${dispRegion(p.gov)}</b></div>
+              <div>${t('deliveryLabel2')} <b class="text-emerald-700">${Number(p.delivery || 0)} ${cur}</b></div>
+            </div>
+            <div class="flex items-center gap-3">
+              <label class="text-xs font-black text-gray-700">${t('qtyLabel')}</label>
+              <input id="detailQty" type="number" min="1" value="1" class="w-20 p-2 border border-gray-300 rounded-xl font-black text-center text-sm" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2">
+              <button type="button" onclick="addFromDetail('${p.id}')" class="w-full bg-buyYellow hover:bg-amber-400 text-navy font-black py-3 rounded-xl shadow transition text-sm">${t('addToCart')}</button>
+              <button type="button" onclick="openChatModal('${escapeAttr(p.merchant)}', '${escapeAttr(p.name)}', '${escapeAttr(p.phone)}', '${p.id}')" class="w-full bg-navy hover:bg-navyLight text-white font-black py-3 rounded-xl shadow transition text-sm">${t('chatMerchant')}</button>
+              <a href="tel:${escapeAttr(p.phone || '')}" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3 rounded-xl shadow transition text-center text-sm flex items-center justify-center gap-1">${t('callDirect')}</a>
+            </div>
+          </div>
+        </div>
+      `;
+      switchView('product');
+    }
+
+    function addFromDetail(id) {
+      const qty = Math.max(1, Number(document.getElementById('detailQty')?.value || 1));
+      addToCart(id, qty);
+    }
+
+    function addToCart(productId, qty = 1) {
+      const p = products.find(i => i.id === productId);
+      if (!p) return;
+      const existing = cart.find(i => i.id === productId);
+      if (existing) existing.qty += qty;
+      else cart.push({ ...p, qty });
+      saveJSON(KEYS.cart, cart);
+      updateCartBadges();
+      showToast(currentLang === 'en' ? `Added "${p.name}" to cart` : `تم إضافة "${p.name}" للسلة`, '🛒');
+    }
+
+    function updateCartBadges() {
+      const count = cart.reduce((sum, i) => sum + i.qty, 0);
+      document.getElementById('desktopCartBadge').textContent = count;
+      document.getElementById('mobileCartBadge').textContent = count;
+    }
+
+    function changeCartQty(id, delta) {
+      const item = cart.find(i => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+      saveJSON(KEYS.cart, cart);
+      updateCartBadges();
+      renderCartView();
+    }
+
+    function removeCartItem(id) {
+      cart = cart.filter(i => i.id !== id);
+      saveJSON(KEYS.cart, cart);
+      updateCartBadges();
+      renderCartView();
+    }
+
+    function toggleWalletNote() {
+      const val = document.querySelector('input[name="orderPayMethod"]:checked')?.value || '';
+      document.getElementById('walletPayNote').classList.toggle('hidden', val !== 'wallet');
+    }
+
+    function renderCartView() {
+      const empty = document.getElementById('cartEmptyView');
+      const content = document.getElementById('cartContentView');
+      const cur = currencyLabel(true);
+      if (cart.length === 0) {
+        empty.classList.remove('hidden');
+        content.classList.add('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+      content.classList.remove('hidden');
+
+      let subtotal = 0;
+      let maxDelivery = 0;
+      document.getElementById('cartItemsList').innerHTML = cart.map(item => {
+        subtotal += Number(item.price) * item.qty;
+        if (Number(item.delivery || 0) > maxDelivery) maxDelivery = Number(item.delivery || 0);
+        return `
+          <div class="bg-white rounded-2xl p-3 shadow-sm border border-gray-100 flex items-center gap-3">
+            <img src="${item.img || DEFAULT_IMG}" alt="${escapeAttr(item.name)}" class="w-20 h-20 rounded-xl object-cover shrink-0" />
+            <div class="flex-1 min-w-0">
+              <h4 class="font-black text-sm text-navy truncate">${item.name}</h4>
+              <p class="text-xs font-bold text-gray-500">${item.merchant} • ${item.city}</p>
+              <p class="text-sm font-black text-priceRed mt-0.5">${Number(item.price).toLocaleString()} ${cur}</p>
+              <div class="flex items-center gap-2 mt-2">
+                <button type="button" onclick="changeCartQty('${item.id}', -1)" class="w-7 h-7 bg-gray-100 rounded-lg font-black">-</button>
+                <span class="font-black text-sm w-5 text-center">${item.qty}</span>
+                <button type="button" onclick="changeCartQty('${item.id}', 1)" class="w-7 h-7 bg-gray-100 rounded-lg font-black">+</button>
+              </div>
+            </div>
+            <button type="button" onclick="removeCartItem('${item.id}')" class="text-red-500 p-2 rounded-xl hover:bg-red-50">🗑️</button>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('cartSubtotal').textContent = `${subtotal.toLocaleString()} ${cur}`;
+      document.getElementById('cartDelivery').textContent = `${maxDelivery.toLocaleString()} ${cur}`;
+      document.getElementById('cartTotal').textContent = `${(subtotal + maxDelivery).toLocaleString()} ${cur}`;
+    }
+
+    async function submitOrder(e) {
+      e.preventDefault();
+      if (cart.length === 0) return;
+      const subtotal = cart.reduce((s, i) => s + Number(i.price) * i.qty, 0);
+      const delivery = Math.max(0, ...cart.map(i => Number(i.delivery || 0)));
+      const payCode = document.querySelector('input[name="orderPayMethod"]:checked')?.value || 'cash';
+      const payment = payCode === 'wallet' ? `${t('payWallet')} (${WALLET_NUMBER})` : t('payCash');
+      const id = 'ORD-' + Date.now().toString().slice(-6);
+      const order = {
+        id,
+        country: currentCountry,
+        customer: document.getElementById('orderName').value.trim(),
+        phone: document.getElementById('orderPhone').value.trim(),
+        address: document.getElementById('orderAddress').value.trim(),
+        payment,
+        items: cart.map(i => `${i.name} (×${i.qty})`).join('، '),
+        total: subtotal + delivery,
+        createdAt: new Date().toLocaleString(currentLang === 'en' ? 'en-US' : 'ar-EG'),
+      };
+      orders.unshift(order);
+      saveJSON(KEYS.orders, orders);
+      await syncDocToCloud('orders', id, order);
+      cart = [];
+      saveJSON(KEYS.cart, cart);
+      updateCartBadges();
+      document.getElementById('checkoutForm').reset();
+      toggleWalletNote();
+      renderCartView();
+      showToast(currentLang === 'en' ? `Order confirmed (${order.id}) ✅` : `تم تأكيد طلبك بنجاح (${order.id}) ✅`, '🎉');
+      switchView('home');
+    }
+
+    function checkPlanPurchaseAllowed() {
+      const now = Date.now();
+      if (planState.bannedUntil && now < planState.bannedUntil) {
+        const hrs = Math.max(1, Math.ceil((planState.bannedUntil - now) / (60 * 60 * 1000)));
+        const msg = currentLang === 'en'
+          ? `⛔ You are banned from buying plans for 2 days after 3 rejections today. Remaining: ${hrs}h`
+          : `⛔ أنت محظور من شراء الباقات لمدة يومين بسبب رفض الإيصال 3 مرات في نفس اليوم. المتبقي: ${hrs} ساعة`;
+        showToast(msg, '⛔');
+        return false;
+      }
+      if (planState.status === 'pending') {
+        const msg = currentLang === 'en'
+          ? '⏳ Your first plan is still pending review!'
+          : '⏳ الباقة الأولى قيد الانتظار والمراجعة حالياً، يرجى الانتظار لحين قبولها أو رفضها.';
+        showToast(msg, '⏳');
+        return false;
+      }
+      if (planState.status === 'active' && planState.expiresAt && now < planState.expiresAt) {
+        const days = Math.max(1, Math.ceil((planState.expiresAt - now) / (24 * 60 * 60 * 1000)));
+        const msg = currentLang === 'en'
+          ? `✅ Your plan is active! You cannot buy another for ${days} day(s).`
+          : `✅ باقتك مفعّلة حالياً (${planState.planName}) ولا يمكنك شراء باقة أخرى إلا بعد انتهاء الشهر (المتبقي: ${days} يوم).`;
+        showToast(msg, '✅');
+        return false;
+      }
+      if (planState.status === 'active' && planState.expiresAt && now >= planState.expiresAt) {
+        planState.status = 'none';
+        planState.planName = '';
+        planState.expiresAt = 0;
+        savePlanState();
+      }
+      return true;
+    }
+
+    function formatPlanPurpose(planKey) {
+      const c = cfg();
+      if (planKey === 'basic') {
+        return currentLang === 'en' ? `Basic Store (${c.basicPlan} ${c.currencyEn}/mo)` : `اشتراك متجر عادي (${c.basicPlan} ${currencyLabel(true)} / شهر)`;
+      }
+      if (planKey === 'pro') {
+        return currentLang === 'en' ? `Pro Store (${c.proPlan} ${c.currencyEn}/mo)` : `اشتراك متجر مميز (${c.proPlan} ${currencyLabel(true)} / شهر)`;
+      }
+      return currentLang === 'en'
+        ? `Featured Ad (${c.adDaily} ${c.currencyEn}/day - First time ${c.adFirst} ${c.currencyEn})`
+        : `إعلان مميز (${c.adDaily} ${currencyLabel(true)}/يوم - أول مرة ${c.adFirst} ${currencyLabel(true)})`;
+    }
+
+    function openPlanPaymentModal(planKey) {
+      if (!checkPlanPurchaseAllowed()) return;
+      openPaymentModal(formatPlanPurpose(planKey), planKey);
+    }
+
+    function openPaymentModal(purpose, planKey = '') {
+      if (!checkPlanPurchaseAllowed()) return;
+      closeModals();
+      currentPayPurpose = purpose;
+      currentPayPlanKey = planKey;
+      document.getElementById('payModalPurpose').textContent = purpose;
+      document.getElementById('receiptFile').value = '';
+      uploadedReceiptImg = '';
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+      document.getElementById('paymentModal').classList.remove('hidden');
+    }
+
+    function openAdPaymentModal() {
+      openPaymentModal(formatPlanPurpose('ad'), 'ad');
+    }
+
+    function handleReceiptUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) { uploadedReceiptImg = ''; return; }
+      compressImageFile(file, d => { uploadedReceiptImg = d; });
+    }
+
+    async function submitPaymentReceipt(e) {
+      e.preventDefault();
+      if (!checkPlanPurchaseAllowed()) return;
+      const id = 'RCP-' + Date.now().toString().slice(-5);
+      const rec = {
+        id,
+        country: currentCountry,
+        planKey: currentPayPlanKey,
+        sender: document.getElementById('receiptSender').value.trim(),
+        purpose: currentPayPurpose,
+        img: uploadedReceiptImg,
+        status: 'pending',
+        createdAt: new Date().toLocaleString(),
+      };
+      receipts.unshift(rec);
+      saveJSON(KEYS.receipts, receipts);
+      await syncDocToCloud('receipts', id, rec);
+      planState.status = 'pending';
+      planState.planName = currentPayPurpose;
+      savePlanState();
+      closeModals();
+      showToast(currentLang === 'en' ? 'Receipt sent! Pending admin approval ⏳' : 'تم إرسال الإيصال! الباقة الآن قيد الانتظار لحين قبول الإدارة ⏳', '⏳');
+    }
+
+    function updateSellPlanUI() {
+      const isFree = merchantPostedCount === 0;
+      document.getElementById('freeProductBadge').classList.toggle('hidden', !isFree);
+      document.getElementById('freeProductBanner').classList.toggle('hidden', !isFree);
+      document.getElementById('paidPlanRequiredBox').classList.toggle('hidden', isFree);
+      document.getElementById('pPlanReceipt').required = !isFree;
+      document.getElementById('submitProductBtn').textContent = isFree ? t('submitFree') : t('submitPaid');
+    }
+
+    function onSellerGovChange() {
+      const gov = document.getElementById('pGov').value;
+      const cities = cfg().regions[gov] || [];
+      document.getElementById('pCity').innerHTML = cities.map(c => `<option value="${c}">${c}</option>`).join('');
+    }
+
+    function compressImageFile(file, callback) {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 600;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          callback(canvas.toDataURL('image/jpeg', 0.72));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleProductImageUpload(e) {
+      const files = Array.from(e.target.files || []);
+      const wrap = document.getElementById('pImagePreviewWrap');
+      uploadedProductImgs = [];
+      wrap.innerHTML = '';
+      if (files.length === 0) { wrap.classList.add('hidden'); return; }
+      wrap.classList.remove('hidden');
+      files.slice(0, 6).forEach(file => {
+        compressImageFile(file, dataUrl => {
+          uploadedProductImgs.push(dataUrl);
+          wrap.innerHTML += `<img src="${dataUrl}" alt="Preview" class="w-16 h-16 object-cover rounded-lg border border-gray-300" />`;
+        });
+      });
+    }
+
+    function handleProductVideoUpload(e) {
+      const file = e.target.files?.[0];
+      const wrap = document.getElementById('pVideoPreviewWrap');
+      const vid = document.getElementById('pVideoPreview');
+      if (!file) { uploadedProductVideo = ''; wrap.classList.add('hidden'); vid.src = ''; return; }
+      if (file.size > 8 * 1024 * 1024) {
+        showToast(currentLang === 'en' ? 'Video too large (max 8MB)' : 'حجم الفيديو كبير (الحد الأقصى 8 ميجا)', '⚠️');
+        e.target.value = '';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = ev => {
+        uploadedProductVideo = ev.target.result;
+        vid.src = uploadedProductVideo;
+        wrap.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleSellerPlanReceiptUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) { uploadedPlanReceiptImg = ''; return; }
+      compressImageFile(file, dataUrl => { uploadedPlanReceiptImg = dataUrl; });
+    }
+
+    async function submitNewProduct(e) {
+      e.preventDefault();
+      const isFree = merchantPostedCount === 0;
+      const newProductId = 'PRD-' + Date.now();
+      if (!isFree) {
+        const chosenPlanKey = document.querySelector('input[name="sellerPlan"]:checked')?.value || 'basic';
+        if (!uploadedPlanReceiptImg) {
+          showToast(currentLang === 'en' ? 'Please upload receipt to 01284844575' : 'من فضلك ارفع صورة إيصال التحويل على 01284844575', '⚠️');
+          return;
+        }
+        const rcpId = 'RCP-' + Date.now().toString().slice(-5);
+        const rec = {
+          id: rcpId,
+          country: currentCountry,
+          planKey: chosenPlanKey,
+          productId: newProductId,
+          sender: document.getElementById('pMerchant').value.trim(),
+          purpose: formatPlanPurpose(chosenPlanKey),
+          img: uploadedPlanReceiptImg,
+          status: 'pending',
+          createdAt: new Date().toLocaleString(),
+        };
+        receipts.unshift(rec);
+        saveJSON(KEYS.receipts, receipts);
+        await syncDocToCloud('receipts', rcpId, rec);
+      }
+
+      const prod = {
+        id: newProductId,
+        country: currentCountry,
+        name: document.getElementById('pName').value.trim(),
+        category: document.getElementById('pCategory').value,
+        condition: document.getElementById('pCondition').value,
+        price: Number(document.getElementById('pPrice').value),
+        oldPrice: document.getElementById('pOldPrice').value ? Number(document.getElementById('pOldPrice').value) : null,
+        delivery: Number(document.getElementById('pDelivery').value) || 0,
+        gov: document.getElementById('pGov').value,
+        city: document.getElementById('pCity').value,
+        merchant: document.getElementById('pMerchant').value.trim(),
+        phone: document.getElementById('pPhone').value.trim(),
+        desc: document.getElementById('pDesc').value.trim(),
+        img: uploadedProductImgs[0] || DEFAULT_IMG,
+        imgs: uploadedProductImgs.length > 0 ? [...uploadedProductImgs] : [DEFAULT_IMG],
+        video: uploadedProductVideo || '',
+        videoUrl: document.getElementById('pVideoUrl').value.trim() || '',
+        status: isFree ? 'approved' : 'pending',
+      };
+      products.unshift(prod);
+      saveJSON(KEYS.products, products);
+      await syncDocToCloud('products', newProductId, prod);
+
+      merchantPostedCount += 1;
+      saveJSON(KEYS.merchantPostedCount, merchantPostedCount);
+
+      uploadedProductImgs = [];
+      uploadedProductVideo = '';
+      uploadedPlanReceiptImg = '';
+      document.getElementById('addProductForm').reset();
+      document.getElementById('pImagePreviewWrap').classList.add('hidden');
+      document.getElementById('pImagePreviewWrap').innerHTML = '';
+      document.getElementById('pVideoPreviewWrap').classList.add('hidden');
+      document.getElementById('pVideoPreview').src = '';
+      onSellerGovChange();
+      updateSellPlanUI();
+      showToast(
+        isFree
+          ? (currentLang === 'en' ? 'First free product published! 🎁' : 'تم نشر أول منتج مجاناً بنجاح! 🎁')
+          : (currentLang === 'en' ? 'Receipt sent! Pending admin approval ⏳' : 'تم إرسال الإيصال! طلبك قيد الانتظار لحين قبول الإدارة ⏳'),
+        isFree ? '✅' : '⏳'
+      );
+      switchView('home');
+    }
+
+    function openAiAssistantModal() {
+      closeModals();
+      updateAiQuotaUI();
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+      document.getElementById('aiAssistantModal').classList.remove('hidden');
+    }
+
+    function getAiQuotaState() {
+      const now = Date.now();
+      let q = loadJSON(KEYS.aiQuota, null);
+      if (!q || !q.resetAt || now >= q.resetAt) {
+        q = { used: 0, resetAt: now + AI_RESET_MS };
+        saveJSON(KEYS.aiQuota, q);
+      }
+      return q;
+    }
+
+    function formatRemainingTime(ms) {
+      const totalMin = Math.max(1, Math.ceil(ms / 60000));
+      const h = Math.floor(totalMin / 60);
+      const m = totalMin % 60;
+      return currentLang === 'en'
+        ? (h > 0 ? `${h}h ${m}m` : `${m}m`)
+        : (h > 0 ? `${h} ساعة و ${m} دقيقة` : `${m} دقيقة`);
+    }
+
+    function updateAiQuotaUI() {
+      const q = getAiQuotaState();
+      const centerBadge = document.getElementById('aiCenterQuotaBadge');
+      const desktopBadge = document.getElementById('desktopAiQuotaBadge');
+      const modalLabel = document.getElementById('aiModalQuotaLabel');
+      const banner = document.getElementById('aiQuotaExhaustedBanner');
+      const input = document.getElementById('aiInput');
+      const sendBtn = document.getElementById('aiSendBtn');
+
+      if (isAdminLoggedIn) {
+        if (centerBadge) centerBadge.textContent = '∞';
+        if (desktopBadge) desktopBadge.textContent = '∞';
+        if (modalLabel) modalLabel.textContent = t('aiAdminRem');
+        if (banner) banner.classList.add('hidden');
+        if (input) input.disabled = false;
+        if (sendBtn) sendBtn.disabled = false;
+        return Infinity;
+      }
+
+      const left = Math.max(0, AI_DAILY_LIMIT - q.used);
+      if (centerBadge) centerBadge.textContent = `${left}/${AI_DAILY_LIMIT}`;
+      if (desktopBadge) desktopBadge.textContent = `${left}/${AI_DAILY_LIMIT}`;
+      if (modalLabel) modalLabel.textContent = `${t('aiRem')}: ${left} / ${AI_DAILY_LIMIT}`;
+
+      if (left <= 0) {
+        if (banner) {
+          banner.textContent = currentLang === 'en'
+            ? `⏳ Daily limit (5) reached — resets in ${formatRemainingTime(q.resetAt - Date.now())}`
+            : `⏳ خلصت أسئلتك الـ 5 لليوم — هتتجدد خلال ${formatRemainingTime(q.resetAt - Date.now())}`;
+          banner.classList.remove('hidden');
+        }
+        if (input) input.disabled = true;
+        if (sendBtn) sendBtn.disabled = true;
+      } else {
+        if (banner) banner.classList.add('hidden');
+        if (input) input.disabled = false;
+        if (sendBtn) sendBtn.disabled = false;
+      }
+      return left;
+    }
+
+    function getAiFallbackReply() {
+      if (currentLang === 'en') {
+        return 'Welcome to **Wasally**! Ask me anything about products, free first listing, used items, or merchant chat.';
+      }
+      return 'منور يا بيه في **وصّلّي | Wasally**! قولي بتدور على منتج إيه أو عايز تعرف تفاصيل عن أول منتج مجاني أو المستعمل أو الشات مع التجار وأنا أساعدك علطول.';
+    }
+
+    function appendAiBubble(htmlText, isUser = false) {
+      const box = document.getElementById('aiMessages');
+      if (!box) return;
+      const safeText = htmlText.replace(/</g, '&lt;').replace(/\*\*(.*?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+      box.innerHTML += isUser
+        ? `<div class="bg-brand text-navy rounded-2xl rounded-tl-none p-3 text-sm font-bold max-w-[85%] ms-auto shadow-sm">${safeText}</div>`
+        : `<div class="bg-white border border-gray-200 rounded-2xl rounded-tr-none p-3.5 text-sm font-semibold text-gray-800 max-w-[92%] shadow-sm">${safeText}</div>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendAiMessage() {
+      const left = updateAiQuotaUI();
+      if (!isAdminLoggedIn && left <= 0) return;
+      const input = document.getElementById('aiInput');
+      const sendBtn = document.getElementById('aiSendBtn');
+      const text = input.value.trim();
+      if (!text) return;
+
+      if (!isAdminLoggedIn) {
+        const q = getAiQuotaState();
+        q.used += 1;
+        saveJSON(KEYS.aiQuota, q);
+      }
+      updateAiQuotaUI();
+      appendAiBubble(text, true);
+      input.value = '';
+      sendBtn.disabled = true;
+
+      const box = document.getElementById('aiMessages');
+      const loadingId = 'ai-loading-' + Date.now();
+      box.innerHTML += `<div id="${loadingId}" class="bg-white border border-gray-200 rounded-2xl rounded-tr-none p-3 text-xs font-bold text-gray-500 max-w-[65%]">⏳ ...</div>`;
+      box.scrollTop = box.scrollHeight;
+
+      const fallback = getAiFallbackReply();
+      try {
+        const apiKey = '';
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+        const response = await fetch(apiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text }] }],
+            systemInstruction: {
+              parts: [{ text: `You are the Upper Egyptian (صعيدي) smart assistant for "وصّلّي | Wasally". Reply in ${currentLang === 'en' ? 'friendly English' : 'friendly Upper Egyptian Arabic'}. First product is free (0), wallet number is 01284844575.` }]
+            }
+          }),
+        });
+        const result = await response.json();
+        const replyText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+        document.getElementById(loadingId)?.remove();
+        appendAiBubble(replyText || fallback, false);
+      } catch {
+        document.getElementById(loadingId)?.remove();
+        appendAiBubble(fallback, false);
+      } finally {
+        updateAiQuotaUI();
+      }
+    }
+
+    function renderChatsListView() {
+      const container = document.getElementById('chatsListContainer');
+      const list = Object.values(conversations).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      if (list.length === 0) {
+        container.innerHTML = `<div class="text-center py-8 bg-gray-50 rounded-2xl border border-gray-200 text-xs font-bold text-gray-500">${currentLang === 'en' ? 'No chats yet' : 'لسه مفيش محادثات'}</div>`;
+        return;
+      }
+      container.innerHTML = list.map(conv => `
+        <div onclick="openChatModal('${escapeAttr(conv.merchant)}', '${escapeAttr(conv.subject)}', '${escapeAttr(conv.phone)}', '${escapeAttr(conv.productId || '')}')" class="flex items-center gap-3 bg-gray-50 hover:bg-amber-50 border border-gray-200 p-3 rounded-2xl cursor-pointer transition">
+          <div class="w-11 h-11 rounded-full bg-navy text-brand flex items-center justify-center font-black text-lg shrink-0">🏪</div>
+          <div class="flex-1 min-w-0">
+            <h4 class="font-black text-sm text-navy truncate">${conv.merchant}</h4>
+            <p class="text-xs font-semibold text-gray-600 truncate">${conv.subject}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openChatModal(merchant, subject, phone, productId = '') {
+      closeModals();
+      activeChatKey = `${merchant}__${productId || subject}`.replace(/[/.#$[\]]/g, '_');
+      if (!conversations[activeChatKey]) {
+        conversations[activeChatKey] = {
+          key: activeChatKey,
+          merchant,
+          subject,
+          phone: phone || '',
+          productId,
+          updatedAt: Date.now(),
+          messages: [{
+            sender: 'merchant',
+            type: 'text',
+            text: currentLang === 'en' ? `Hello 👋 Regarding "${subject}".` : `أهلاً بيك 👋 بخصوص "${subject}".`,
+            time: new Date().toLocaleTimeString(),
+          }],
+        };
+        saveJSON(KEYS.conversations, conversations);
+        syncDocToCloud('conversations', activeChatKey, conversations[activeChatKey]);
+      }
+      document.getElementById('chatTitle').textContent = `${merchant} 💬`;
+      document.getElementById('chatSubtitle').textContent = `${subject} ${phone ? '| ' + phone : ''}`;
+      const callBtn = document.getElementById('chatCallBtn');
+      if (phone) { callBtn.href = `tel:${phone}`; callBtn.classList.remove('hidden'); }
+      else { callBtn.classList.add('hidden'); }
+      renderActiveChatMessages();
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+      document.getElementById('chatModal').classList.remove('hidden');
+    }
+
+    function renderActiveChatMessages() {
+      const box = document.getElementById('chatMessages');
+      const conv = conversations[activeChatKey];
+      if (!box || !conv) return;
+      box.innerHTML = (conv.messages || []).map(m => {
+        const isMe = m.sender === 'me';
+        const bubbleCls = isMe ? 'bg-brand text-navy rounded-2xl rounded-tl-none ms-auto' : 'bg-white border border-gray-200 text-gray-800 rounded-2xl rounded-tr-none';
+        const body = m.type === 'image'
+          ? `<img src="${m.src}" alt="img" class="max-w-[210px] rounded-xl" />`
+          : m.type === 'video'
+            ? `<video src="${m.src}" controls playsinline class="max-w-[220px] rounded-xl bg-black"></video>`
+            : `<div>${String(m.text || '').replace(/</g, '&lt;')}</div>`;
+        return `<div class="${bubbleCls} p-2.5 text-sm font-semibold max-w-[85%] shadow-sm">${body}</div>`;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendChatMessage() {
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text || !activeChatKey || !conversations[activeChatKey]) return;
+      conversations[activeChatKey].messages.push({ sender: 'me', type: 'text', text, time: new Date().toLocaleTimeString() });
+      conversations[activeChatKey].updatedAt = Date.now();
+      saveJSON(KEYS.conversations, conversations);
+      await syncDocToCloud('conversations', activeChatKey, conversations[activeChatKey]);
+      input.value = '';
+      renderActiveChatMessages();
+    }
+
+    function sendChatMedia(e, type) {
+      const file = e.target.files?.[0];
+      if (!file || !activeChatKey || !conversations[activeChatKey]) return;
+      const saveMsg = async src => {
+        conversations[activeChatKey].messages.push({ sender: 'me', type, src, time: new Date().toLocaleTimeString() });
+        conversations[activeChatKey].updatedAt = Date.now();
+        saveJSON(KEYS.conversations, conversations);
+        await syncDocToCloud('conversations', activeChatKey, conversations[activeChatKey]);
+        renderActiveChatMessages();
+      };
+      if (type === 'image') compressImageFile(file, saveMsg);
+      else {
+        const reader = new FileReader();
+        reader.onload = ev => saveMsg(ev.target.result);
+        reader.readAsDataURL(file);
+      }
+      e.target.value = '';
+    }
+
+    function openAdminModal() { closeModals(); document.getElementById('modalBackdrop').classList.remove('hidden'); document.getElementById('adminModal').classList.remove('hidden'); }
+    function openSupportModal() { closeModals(); document.getElementById('modalBackdrop').classList.remove('hidden'); document.getElementById('supportModal').classList.remove('hidden'); }
+
+    async function submitComplaint(e) {
+      e.preventDefault();
+      const id = 'CMP-' + Date.now().toString().slice(-5);
+      const cmp = {
+        id,
+        country: currentCountry,
+        name: document.getElementById('compName').value.trim(),
+        phone: document.getElementById('compPhone').value.trim(),
+        subject: document.getElementById('compSubject').value.trim(),
+        message: document.getElementById('compMessage').value.trim(),
+        createdAt: new Date().toLocaleString(),
+      };
+      complaints.unshift(cmp);
+      saveJSON(KEYS.complaints, complaints);
+      await syncDocToCloud('complaints', id, cmp);
+      e.target.reset();
+      closeModals();
+      showToast(currentLang === 'en' ? 'Complaint sent ✅' : 'تم إرسال الشكوى للإدارة ✅', '📩');
+    }
+
+    function adminLogin(source) {
+      const email = document.getElementById(source === 'modal' ? 'modalAdminEmail' : 'adminEmail').value.trim().toLowerCase();
+      const pass = document.getElementById(source === 'modal' ? 'modalAdminPassword' : 'adminPassword').value.trim();
+      if (email === ADMIN_EMAIL && pass === ADMIN_PASSWORD) {
+        isAdminLoggedIn = true;
+        document.getElementById('adminLoginBox').classList.add('hidden');
+        document.getElementById('adminDashboard').classList.remove('hidden');
+        document.getElementById('adminLogoutBtn').classList.remove('hidden');
+        updateAiQuotaUI();
+        closeModals();
+        switchView('account');
+        renderAdminDashboard();
+        showToast(currentLang === 'en' ? 'Welcome Admin 👑' : 'أهلاً بيك يا مدير وصّلّي 👑', '👑');
+      } else {
+        showToast(currentLang === 'en' ? 'Wrong email or password!' : 'الإيميل أو كلمة المرور غير صحيحة!', '❌');
+      }
+    }
+
+    function adminLogout() {
+      isAdminLoggedIn = false;
+      document.getElementById('adminLoginBox').classList.remove('hidden');
+      document.getElementById('adminDashboard').classList.add('hidden');
+      document.getElementById('adminLogoutBtn').classList.add('hidden');
+      updateAiQuotaUI();
+    }
+
+    function renderAdminDashboard() {
+      document.getElementById('statProducts').textContent = products.length;
+      document.getElementById('statOrders').textContent = orders.length;
+      document.getElementById('statReceipts').textContent = receipts.length;
+      document.getElementById('statComplaints').textContent = complaints.length;
+
+      document.getElementById('adminProductsList').innerHTML = products.map(p => `
+        <div class="flex items-center justify-between gap-2 bg-gray-50 p-2.5 rounded-xl border border-gray-200 text-xs font-bold">
+          <div class="truncate">
+            <b>${p.name}</b> — ${p.merchant} (${p.price} ${currencyLabel(true)})
+            ${p.status === 'pending' ? '<span class="bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded-full ms-1">⏳</span>' : '<span class="bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded-full ms-1">✅</span>'}
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            ${p.status === 'pending' ? `<button type="button" onclick="approveProduct('${p.id}')" class="bg-emerald-600 text-white px-2.5 py-1 rounded-lg">${currentLang === 'en' ? 'Approve' : 'قبول'}</button>` : ''}
+            <button type="button" onclick="deleteProduct('${p.id}')" class="bg-red-600 text-white px-2.5 py-1 rounded-lg">${currentLang === 'en' ? 'Delete' : 'حذف'}</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('adminOrdersList').innerHTML = orders.map(o => `
+        <div class="bg-gray-50 p-3 rounded-xl border border-gray-200 text-xs font-bold">
+          <b>${o.id} — ${o.customer}</b> (${o.total} ${currencyLabel(true)}) • ${o.phone}
+        </div>
+      `).join('');
+
+      document.getElementById('adminReceiptsList').innerHTML = receipts.map(r => `
+        <div class="bg-gray-50 p-3 rounded-xl border border-gray-200 text-xs font-bold flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2.5">
+            ${r.img ? `<img src="${r.img}" alt="إيصال" class="w-12 h-12 rounded-lg object-cover border" />` : ''}
+            <div>
+              <div>${r.sender} — ${r.purpose}</div>
+              <div class="mt-0.5">
+                ${r.status === 'approved'
+                  ? '<span class="text-emerald-700">✅</span>'
+                  : r.status === 'rejected'
+                    ? '<span class="text-red-600">❌</span>'
+                    : '<span class="text-amber-600">⏳</span>'}
+              </div>
+            </div>
+          </div>
+          ${(!r.status || r.status === 'pending') ? `
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="updateReceiptStatus('${r.id}', 'approved')" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg font-black">✅</button>
+              <button type="button" onclick="updateReceiptStatus('${r.id}', 'rejected')" class="bg-red-600 text-white px-3 py-1.5 rounded-lg font-black">❌</button>
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+
+      document.getElementById('adminComplaintsList').innerHTML = complaints.map(c => `
+        <div class="bg-red-50/70 p-3 rounded-xl border border-red-200 text-xs font-bold">${c.subject} — ${c.name}: ${c.message}</div>
+      `).join('');
+    }
+
+    async function approveProduct(id) {
+      const p = products.find(item => item.id === id);
+      if (!p) return;
+      p.status = 'approved';
+      saveJSON(KEYS.products, products);
+      if (db) { try { await updateDoc(doc(db, 'products', id), { status: 'approved' }); } catch {} }
+      renderAdminDashboard();
+      renderHomeView();
+      renderCategoriesView();
+      showToast(currentLang === 'en' ? 'Product approved ✅' : 'تم قبول ونشر المنتج ✅', '✅');
+    }
+
+    async function updateReceiptStatus(id, status) {
+      const r = receipts.find(item => item.id === id);
+      if (!r) return;
+      r.status = status;
+      saveJSON(KEYS.receipts, receipts);
+      if (db) { try { await updateDoc(doc(db, 'receipts', id), { status }); } catch {} }
+
+      if (r.productId) {
+        const p = products.find(item => item.id === r.productId);
+        if (p) {
+          p.status = status === 'approved' ? 'approved' : 'rejected';
+          saveJSON(KEYS.products, products);
+          if (db) { try { await updateDoc(doc(db, 'products', p.id), { status: p.status }); } catch {} }
+        }
+      }
+      if (status === 'approved') {
+        planState.status = 'active';
+        planState.planName = r.purpose || 'باقة متجر';
+        planState.activatedAt = Date.now();
+        planState.expiresAt = Date.now() + ONE_MONTH_MS;
+        planState.rejectCountToday = 0;
+        savePlanState();
+      } else if (status === 'rejected') {
+        const today = getTodayKey();
+        if (planState.rejectDate !== today) {
+          planState.rejectDate = today;
+          planState.rejectCountToday = 0;
+        }
+        planState.rejectCountToday += 1;
+        planState.status = 'none';
+        if (planState.rejectCountToday >= 3) {
+          planState.bannedUntil = Date.now() + TWO_DAYS_MS;
+          showToast('⛔ تم رفض العميل 3 مرات اليوم — تم حظره من شراء الباقات لمدة يومين!', '⛔');
+        }
+        savePlanState();
+      }
+      renderAdminDashboard();
+      renderHomeView();
+      renderCategoriesView();
+      showToast(
+        status === 'approved'
+          ? (currentLang === 'en' ? 'Plan & product approved for 30 days ✅' : 'تم قبول الباقة وتفعيلها لمدة شهر (30 يوم) ✅')
+          : (currentLang === 'en' ? 'Receipt rejected ❌' : 'تم رفض الإيصال ❌'),
+        status === 'approved' ? '✅' : '❌'
+      );
+    }
+
+    async function deleteProduct(id) {
+      products = products.filter(p => p.id !== id);
+      saveJSON(KEYS.products, products);
+      await deleteDocFromCloud('products', id);
+      renderAdminDashboard();
+      renderHomeView();
+      renderCategoriesView();
+    }
+
+    // Expose all UI handlers on window for inline attributes
+    Object.assign(window, {
+      toggleLanguage,
+      switchCountry,
+      switchView,
+      goBackFromProduct,
+      openCategoryFilter,
+      handleGlobalSearch,
+      setHomeConditionFilter,
+      onFilterGovChange,
+      resetFilters,
+      openProductDetail,
+      addFromDetail,
+      addToCart,
+      changeCartQty,
+      removeCartItem,
+      toggleWalletNote,
+      submitOrder,
+      onSellerGovChange,
+      handleProductImageUpload,
+      handleProductVideoUpload,
+      handleSellerPlanReceiptUpload,
+      submitNewProduct,
+      openPlanPaymentModal,
+      openPaymentModal,
+      openAdPaymentModal,
+      handleReceiptUpload,
+      submitPaymentReceipt,
+      openAiAssistantModal,
+      sendAiMessage,
+      openAdminModal,
+      openSupportModal,
+      submitComplaint,
+      adminLogin,
+      adminLogout,
+      approveProduct,
+      updateReceiptStatus,
+      deleteProduct,
+      openChatModal,
+      sendChatMessage,
+      sendChatMedia,
+      closeModals,
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyLanguageUI();
+      updateCartBadges();
+      renderHomeView();
+      renderCategoriesView();
+      updateAiQuotaUI();
+      startRealtimeListeners();
+    });
+  </script>
+</body>
+</html>
